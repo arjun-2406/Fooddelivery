@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foodieee</title>
+<meta name="claude:search" content="Foodieee is a mobile-first food delivery web app for Chennai. You set your area, browse well-known Chennai restaurants sorted by distance with real food photos, add dishes to a cart, and check out with address, delivery now or scheduled, phone, email and payment method. Delivery is free on orders above ₹750. The app opens with a login where you choose Foodie (customer) or Road Genie (delivery partner) using a mobile number and a one-time code. After ordering you see a sample delivery partner and a simulated live tracking map, and a Food Genie that rises out of a biryani pot in the corner suggests restaurants and dishes in English or Tamil, by typing or voice.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b1433">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foodieee">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff5ee,#170b1c);--card:light-dark(#ffffff,#24122b);--ink:light-dark(#2a1230,#fbeaf2);--mute:light-dark(#7d6478,#c6a9bf);
+--plum:#2b1433;--coral:light-dark(#ff4f6d,#ff6b84);--peach:#ffb38a;--butter:#ffd84d;--line:light-dark(#f3e1e6,#3a2142);--veg:#1f8a3b;--nv:#c0261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka","Noto Sans Tamil",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:110px}
+header{background:var(--plum);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 22px;position:relative;overflow:hidden;border-radius:0 0 28px 28px}
+header .row{display:flex;align-items:center;gap:10px;position:relative}
+header .back{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;display:none;flex:none}
+.logo{font-family:"Fredoka",sans-serif;font-weight:700;font-size:15px;color:var(--peach);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.logo i{width:22px;height:22px;border-radius:50% 50% 50% 4px;background:var(--coral);display:inline-block}
+header h1{font-size:clamp(28px,7.5vw,40px)}
+header p{margin:6px 0 0;color:#e9cfe0;font-weight:600}
+.loc{display:flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 6px 6px 12px}
+.loc span{font-size:14px;color:#e9cfe0;flex:none}
+.loc select{flex:1;min-height:40px;background:transparent;border:0;color:#fff;font-weight:800;padding:0}
+.loc select option{color:#2a1230}
+.loc button{flex:none;height:40px;border-radius:10px;border:0;background:var(--coral);color:#fff;font-weight:800;padding:0 12px;font-size:14px}
+#locMsg{font-size:13px;color:var(--peach);margin:6px 2px 0}
+#locMsg:empty{display:none}
+.steps{display:flex;gap:6px;margin-top:14px}
+.steps span{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.18)}
+.steps span.on{background:var(--coral)}
+header.home .steps{display:none}
+header:not(.home) .loc,header:not(.home) #locMsg{display:none}
+main{padding:16px;flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.search input{border:0;background:transparent;padding:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;height:40px;font-weight:700}
+.chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.rest{display:block;width:100%;text-align:left;border:0;padding:0;background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 0 var(--line)}
+.rest .cover{aspect-ratio:16/8;position:relative;background:var(--line)}
+.rest .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.noimg{display:grid;place-items:center;width:100%;height:100%;background:var(--peach);color:var(--plum);font-family:"Fredoka",sans-serif;font-size:40px;font-weight:700;border-radius:inherit}
+.rest .cover .off{position:absolute;left:12px;bottom:12px;background:var(--plum);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:8px}
+.rest .cover .far{position:absolute;inset:0;background:rgba(23,11,28,.6);color:#fff;display:grid;place-items:center;font-weight:800}
+.rest .body{padding:12px 16px 16px}
+.rest h3{font-size:22px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rate{flex:none;font-family:"Nunito Sans",sans-serif;font-size:14px;font-weight:800;background:var(--veg);color:#fff;border-radius:8px;padding:2px 8px}
+.rest p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-weight:700;font-size:14px}
+.pv{color:var(--veg)}
+.info{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700;font-size:14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:14px;padding:16px 0 22px;border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.pic{position:relative;width:118px;height:100px;border-radius:18px;background:var(--line)}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
+.pic .add,.pic .qty{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%)}
+.item h3{font-size:19px;margin-top:4px}
+.item p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.dot{flex:none;width:14px;height:14px;border:2px solid currentColor;border-radius:3px;display:inline-grid;place-items:center;vertical-align:-2px}
+.dot::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.dot.v{color:var(--veg)}.dot.n{color:var(--nv)}
+.price{font-weight:800;font-size:17px;margin-top:6px;display:block}
+.add{height:40px;min-width:88px;border-radius:12px;border:0;background:var(--card);color:var(--coral);font-weight:800;box-shadow:0 3px 10px rgba(43,20,51,.22)}
+.qty{display:inline-flex;align-items:center;height:40px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(255,79,109,.35)}
+.qty button{width:36px;height:40px;border:0;background:transparent;color:#fff;font-size:20px}
+.qty b{min-width:18px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);pointer-events:none;z-index:2}
+.bar button{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:528px;margin:0 auto;min-height:58px;border:0;border-radius:18px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;padding:0 18px;box-shadow:0 8px 24px rgba(255,79,109,.35)}
+.bar button small{display:block;font-weight:600;font-size:13px;opacity:.9;text-align:left}
+.bar.off{display:none}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+.from{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.from img{width:56px;height:56px;border-radius:14px;object-fit:cover}
+.from b{font-family:"Fredoka",sans-serif;font-size:19px;display:block}
+.from small{color:var(--mute)}
+.line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.line small{color:var(--mute)}
+.line.t{border-top:2px dashed var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:19px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci:last-child{border-bottom:0}
+.ci .n{font-weight:700}
+.ci .n small{display:block;color:var(--mute);font-weight:400}
+.ci .qty{height:36px;box-shadow:none}.ci .qty button{width:32px;height:36px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+label .o{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font-size:16px;min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--coral);outline:none}
+.search input:focus{border:0}
+.bad input,.bad select,.bad textarea{border-color:var(--nv)}
+.err{color:var(--nv);font-size:13px;font-weight:700;margin-top:4px;display:none}
+.bad .err{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.pre{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.pre span{padding:0 4px 0 12px;font-weight:700}
+.pre input{border:0;background:transparent}
+.bad .pre{border-color:var(--nv)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{position:relative;display:block;margin:0}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.opt span{display:block;border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:700;min-height:48px;background:var(--bg)}
+.opt span small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.opt input:checked+span{border-color:var(--coral);background:light-dark(#fff0f3,#3a1426)}
+.opt input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.pays{display:grid;gap:8px}
+.hide{display:none!important}
+.done{text-align:center;padding:8px 0 4px}
+.done svg{width:96px;height:96px}
+.done h2{font-size:30px;margin:6px 0 4px}
+.done p{margin:0;color:var(--mute)}
+.big{font-family:"Fredoka",sans-serif;font-size:26px;font-weight:700;color:var(--coral)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+dt{color:var(--mute);font-size:14px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ghost{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-weight:800;margin-top:4px}
+.sample{font-size:13px;color:var(--mute);margin:4px 0 0}
+details.credits{font-size:13px;color:var(--mute);margin-top:10px}
+details.credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details.credits a{color:inherit;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--mute);padding:10px 0}
+.dlg{position:fixed;inset:0;background:rgba(23,11,28,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:6}
+.dlg>div{background:var(--card);border-radius:22px;padding:20px;max-width:528px;width:100%}
+.dlg h2{font-size:22px}
+.dlg p{color:var(--mute)}
+.dlg .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg button{min-height:48px;border-radius:14px;font-weight:800;border:2px solid var(--ink);background:transparent}
+.dlg button.y{background:var(--coral);border-color:var(--coral);color:#fff}
+#gBtn{position:fixed;right:16px;bottom:96px;width:68px;height:68px;overflow:visible;border-radius:50%;border:0;background:var(--plum);box-shadow:0 8px 24px rgba(43,20,51,.4);z-index:3;padding:0;display:grid;place-items:center}
+#gBtn .gart svg{width:58px;height:70px;margin-top:-14px}
+#gBtn b{position:absolute;right:70px;top:50%;transform:translateY(-50%);background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap;padding:6px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+body.noBar #gBtn{bottom:20px}
+#genie{position:fixed;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100% - 24px));background:var(--card);border-radius:24px;box-shadow:0 20px 60px rgba(23,11,28,.45);z-index:5;display:flex;flex-direction:column;overflow:hidden}
+#genie .gh{background:var(--plum);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px}
+#genie .gh .gart svg{width:44px;height:52px;flex:none;display:block}
+.ghello{display:flex;gap:10px;align-items:flex-end}.ghello .gart svg{width:90px;height:108px;flex:none}
+#genie .gh div{flex:1}
+#genie .gh h2{font-size:20px}
+#genie .gh small{color:#e9cfe0}
+#genie .gh button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex:none}
+#genie .gh button[aria-pressed=true]{background:var(--coral)}
+#gLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--coral);color:#fff;border-bottom-right-radius:4px}
+.msg.g{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:8px;align-self:stretch}
+.pick img{width:64px;height:52px;object-fit:cover;border-radius:10px}
+.pick b{display:block;font-size:15px}
+.pick small{color:var(--mute);font-size:13px}
+.pick .add{min-width:64px;height:40px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px;font-weight:700}
+#gForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#gForm input{flex:1;border-radius:999px}
+#gForm button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-weight:800}
+#gForm #gMic{background:var(--plum)}
+#gForm #gMic.on{background:var(--nv)}
+.typing{color:var(--mute);font-size:14px}
+.free{background:light-dark(#fff1d6,#3a2a14);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+.free i{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}
+.free i b{display:block;height:100%;background:var(--veg)}
+#quick button{background:light-dark(#fff1d6,#3a2a14);border-color:transparent}
+#quick button.on{background:var(--coral);color:#fff}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:4;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+body.noBar #toast{bottom:20px}
+.login{position:fixed;inset:0;z-index:8;background:var(--plum);color:#fff;overflow-y:auto}
+.login .in{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 40px;min-height:100%;display:flex;flex-direction:column}
+.login .top{display:flex;align-items:flex-end;gap:12px}
+.login .top .gart svg{width:96px;height:115px}
+.login h1{font-size:clamp(34px,9vw,46px);color:#fff}
+.login p{color:#e9cfe0}
+.login .card{color:var(--ink);margin-top:18px}
+.roles{display:grid;gap:10px}
+.role{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;min-height:72px}
+.role b{display:block;font-size:17px}.role small{color:var(--mute)}
+.role i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700}
+.role.on{border-color:var(--coral);background:light-dark(#fff0f3,#3a1426)}
+.btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--coral);font-weight:800;min-height:44px;padding:0}
+.otp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.otp input{text-align:center;font-size:26px;font-weight:800;min-height:60px;padding:0}
+.demo{background:light-dark(#fff1d6,#3a2a14);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.demo b{font-size:20px;letter-spacing:4px}
+#lerr{color:var(--nv);font-weight:700;font-size:14px;margin:8px 0 0}
+#lerr:empty{display:none}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:"Nunito Sans",sans-serif;font-size:13px;color:#e9cfe0;font-weight:600}
+.who button{min-height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:13px;padding:0 12px;font-weight:700}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat div{background:var(--card);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:"Fredoka",sans-serif;font-size:24px}
+.stat small{color:var(--mute);font-size:13px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tog button{min-width:110px;min-height:44px;border-radius:999px;border:0;font-weight:800;background:var(--line)}
+.tog button.on{background:var(--veg);color:#fff}
+.req{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.req b{display:block}
+.req .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.req .row2 strong{font-family:"Fredoka",sans-serif;font-size:22px;color:var(--veg)}
+.req button{min-height:44px;border-radius:12px;border:0;background:var(--coral);color:#fff;font-weight:800;padding:0 16px}
+.tips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tips button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 4px}
+.tips button.on{border-color:var(--coral);background:var(--coral);color:#fff}
+.erow{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.erow:last-child{border-bottom:0}
+.erow .bars{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.erow .bars i{display:block;height:100%}
+.erow b{font-size:15px;text-align:right}
+.erow small{display:block;color:var(--mute);font-size:13px}
+.erow.today{font-weight:800}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:4px 0 6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.wk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wk strong{font-family:"Fredoka",sans-serif;font-size:32px;color:var(--veg)}
+body.rider #gBtn,body.rider .bar,body.rider .steps{display:none!important}
+@keyframes gfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes gst{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-40}}
+@media (prefers-reduced-motion:no-preference){.gfloat{animation:gfl 3s ease-in-out infinite}.gsteam{stroke-dasharray:14 6;animation:gst 2.4s linear infinite}}
+.item.np{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:14px 0}
+.item.np .act{display:flex;align-items:center}
+.msearch{margin-bottom:12px}
+.track{display:block;width:100%;text-align:left;border:0;background:var(--plum);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;font-weight:800}
+.track small{display:block;font-weight:600;color:#e9cfe0}
+#map{background:light-dark(#f7ece6,#2d1834);border-radius:16px;overflow:hidden;margin:10px 0}
+#map svg{width:100%;height:auto;display:block}
+.tsteps{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12px;text-align:center;color:var(--mute)}
+.tsteps li{padding-top:10px;border-top:5px solid var(--line);line-height:1.2}
+.tsteps li.on{border-color:var(--coral);color:var(--ink);font-weight:800}
+.rcard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.rcard .av{width:52px;height:52px;border-radius:50%;background:var(--peach);display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;color:var(--plum)}
+.rcard b{display:block}.rcard small{color:var(--mute);display:block}
+.rcard a{display:grid;place-items:center;min-width:72px;height:44px;border-radius:12px;background:var(--veg);color:#fff;font-weight:800;text-decoration:none}
+@media (prefers-reduced-motion:no-preference){.add,.rest,.bar button,#gBtn{transition:transform .12s}.add:active,.rest:active,.bar button:active,#gBtn:active{transform:scale(.96)}.pic .add:active{transform:translateX(-50%) scale(.95)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header id="hd" class="home">
+  <div class="logo"><i></i>Foodieee<span class="who" id="who"></span></div>
+  <div class="row"><button class="back" id="back" aria-label="Back">&larr;</button><h1 id="ttl"></h1></div>
+  <p id="sub"></p>
+  <div class="loc"><span>Deliver to</span><label for="area" class="hide">Your area</label><select id="area"></select><button type="button" id="gps">Use my location</button></div>
+  <p id="locMsg"></p>
+  <div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+</header>
+
+<main>
+  <section id="v-home">
+    <div class="search"><span aria-hidden="true">⌕</span><label for="q" class="hide">Search</label><input id="q" type="search" placeholder="Search restaurants or dishes"></div>
+    <div class="chips" id="quick" aria-label="Quick dish search"></div>
+    <div class="chips" id="filters"></div>
+    <div id="rests"></div>
+    <p class="sample">Real Chennai restaurants, shown at approximate locations. Menus and prices are illustrative, not their actual menus.</p>
+    <details class="credits"><summary>Photo credits</summary><div id="credits"></div></details>
+  </section>
+
+  <section id="v-menu" class="hide">
+    <div class="info" id="rinfo"></div>
+    <div class="search msearch"><span aria-hidden="true">⌕</span><label for="mq" class="hide">Search this menu</label><input id="mq" type="search" placeholder="Search this menu"></div>
+    <div class="chips" id="cats"></div>
+    <div class="card" style="padding-top:4px" id="menu"></div>
+  </section>
+
+  <section id="v-cart" class="hide">
+    <div class="card"><div class="from" id="cFrom"></div><div id="cartList"></div></div>
+    <div class="card"><h2>Bill details</h2><div id="bill"></div>
+      <p class="note">Delivery is ₹20 for the first 2 km, then ₹8 per km, and free when your items come to more than ₹750. GST 5% on food. Sample rates.</p></div>
+  </section>
+
+  <form id="v-check" class="hide" novalidate>
+    <div class="card">
+      <h2>Delivery address</h2>
+      <div class="f" data-f="name"><label for="name">Full name</label><input id="name" autocomplete="name"><div class="err">Enter your name</div></div>
+      <div class="f" data-f="flat"><label for="flat">House / flat no. and building</label><input id="flat" autocomplete="address-line1"><div class="err">Enter your house or flat number</div></div>
+      <div class="f" data-f="street"><label for="street">Street and area</label><input id="street" autocomplete="address-line2"><div class="err">Enter your street and area</div></div>
+      <div class="f"><label for="landmark">Landmark <span class="o">(optional)</span></label><input id="landmark"></div>
+      <div class="two">
+        <div class="f" data-f="city"><label for="city">City</label><input id="city" autocomplete="address-level2"><div class="err">Enter city</div></div>
+        <div class="f" data-f="pin"><label for="pin">PIN code</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"><div class="err">6-digit PIN</div></div>
+      </div>
+      <div class="f"><label for="instr">Instructions for the rider <span class="o">(optional)</span></label><textarea id="instr" placeholder="e.g. Ring the bell, leave at door"></textarea></div>
+    </div>
+    <div class="card">
+      <h2>Delivery time</h2>
+      <div class="seg">
+        <label class="opt"><input type="radio" name="when" value="now" checked><span>As soon as possible<small id="asap"></small></span></label>
+        <label class="opt"><input type="radio" name="when" value="later"><span>Schedule in advance<small>Up to 7 days ahead</small></span></label>
+      </div>
+      <div id="sched" class="two hide">
+        <div class="f" data-f="date"><label for="date">Date</label><select id="date"></select><div class="err">Pick a date</div></div>
+        <div class="f" data-f="slot"><label for="slot">Time slot</label><select id="slot"></select><div class="err">Pick a time slot</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Contact details</h2>
+      <div class="f" data-f="phone"><label for="phone">Mobile number</label><div class="pre"><span>+91</span><input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div><div class="err">Enter a 10-digit mobile number starting with 6, 7, 8 or 9</div></div>
+      <div class="f" data-f="email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email"><div class="err">Enter a valid email address</div></div>
+      <p class="note">We send the order confirmation and rider updates here.</p>
+    </div>
+    <div class="card">
+      <h2>Tip your delivery partner</h2>
+      <p class="note" style="margin:0 0 10px">100% of the tip goes to your rider. Optional.</p>
+      <div class="tips" id="tips"></div>
+      <div class="hide" id="tipOtherBox"><label for="tipOther">Tip amount (₹)</label><input id="tipOther" inputmode="numeric" maxlength="4" placeholder="e.g. 40"></div>
+    </div>
+    <div class="card">
+      <h2>Payment method</h2>
+      <div class="pays" id="pays"></div>
+      <div class="f hide" data-f="upi" id="upiBox"><label for="upi">UPI ID</label><input id="upi" placeholder="name@bank" autocomplete="off"><div class="err">Enter a UPI ID like name@bank</div></div>
+      <p class="note">Preview only: no payment is taken. Choosing a method just records it on the order.</p>
+    </div>
+  </form>
+
+  <section id="v-rider" class="hide">
+    <div class="card tog"><div><b id="onTxt"></b><p class="note" style="margin:2px 0 0" id="onSub"></p></div><button type="button" id="onBtn"></button></div>
+    <div class="stat"><div><b id="sEarn"></b><small>Today's pay</small></div><div><b id="sTips"></b><small>Today's tips</small></div><div><b id="sDone"></b><small>Deliveries today</small></div></div>
+    <div class="card" id="rActive"></div>
+    <div class="card" id="rReqs"></div>
+    <div class="card"><div class="wk"><h2>Earnings, last 7 days</h2><strong id="wkTot"></strong></div>
+      <div class="key"><span><i style="background:var(--veg)"></i>Delivery pay</span><span><i style="background:var(--butter)"></i>Tips</span></div>
+      <div id="eHist"></div></div>
+    <p class="sample">Sample partner screen: requests, payouts, tips and past days are made up for the demo.</p>
+  </section>
+
+  <section id="v-sum" class="hide">
+    <div class="card done">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#1f8a3b"/><path d="M28 50l13 13 27-28" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Order placed</h2>
+      <p>Order <b id="oid"></b> from <b id="ofrom"></b></p>
+      <p style="margin-top:10px">Arriving</p>
+      <div class="big" id="eta"></div>
+    </div>
+    <div class="card" id="trackCard">
+      <h2 id="tStatus"></h2><p class="note" id="tSub" style="margin:4px 0 0"></p>
+      <div id="map"></div>
+      <ol class="tsteps"><li>Confirmed</li><li>Preparing</li><li>Picked up</li><li>On the way</li><li>Delivered</li></ol>
+      <div class="rcard hide" id="rider"></div>
+      <p class="note" id="callMsg"></p>
+      <p class="note">Demo tracking: the rider and the map are simulated, and time runs 20 times faster so you can watch a whole delivery in about 2 minutes.</p>
+    </div>
+    <div class="card"><h2>Items</h2><div id="sItems"></div><div id="sBill"></div></div>
+    <div class="card"><h2>Delivery and contact</h2><dl id="sInfo"></dl></div>
+    <button class="ghost" id="again" type="button">Order something else</button>
+  </section>
+</main>
+</div>
+
+<section class="login hide" id="login" aria-label="Log in"><div class="in">
+  <div class="logo"><i></i>Foodieee</div>
+  <div class="top"><div><h1>Vanakkam!</h1><p>Chennai's favourite food, delivered.</p></div><span class="gart"></span></div>
+  <div class="card" id="l1">
+    <h2>Log in as</h2>
+    <div class="roles">
+      <button type="button" class="role" data-role="customer"><i style="background:var(--peach);color:var(--plum)">F</i><span><b>Foodie</b><small>Customer: order food from places near you</small></span></button>
+      <button type="button" class="role" data-role="rider"><i style="background:var(--butter);color:var(--plum)">R</i><span><b>Road Genie</b><small>Delivery partner: pick up and deliver orders</small></span></button>
+    </div>
+    <label for="lPhone">Mobile number</label>
+    <div class="pre"><span>+91</span><input id="lPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+    <button type="button" class="btn" id="sendOtp" disabled>Send OTP</button>
+  </div>
+  <div class="card hide" id="l2">
+    <h2>Enter the OTP</h2>
+    <p id="lSent" style="margin-top:0;color:var(--mute)"></p>
+    <div class="otp" id="otp"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"></div>
+    <p id="lerr"></p>
+    <div class="demo">Demo code: <b id="lCode"></b><br>No SMS is sent in this preview. In the live app the code arrives by SMS.</div>
+    <button type="button" class="btn" id="verify">Verify and continue</button>
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><button type="button" class="link" id="chg">Change number</button><button type="button" class="link" id="resend"></button></div>
+  </div>
+</div></section>
+
+<div id="toast" class="hide" role="status"></div>
+<div class="bar" id="bar"><button id="cta" type="button"><span id="ctaL"></span><span id="ctaR"></span></button></div>
+
+<button id="gBtn" type="button" aria-label="Open Food Genie"><b id="gTip">Ask Food Genie</b><span class="gart"></span></button>
+
+<section id="genie" class="hide" role="dialog" aria-label="Food Genie">
+  <div class="gh">
+    <span class="gart"></span>
+    <div><h2>Food Genie</h2><small>English / தமிழ் · type or speak</small></div>
+    <button type="button" id="gSpeak" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud" class="hide">🔊</button>
+    <button type="button" id="gClose" aria-label="Close Food Genie">✕</button>
+  </div>
+  <div id="gLog" aria-live="polite"></div>
+  <form id="gForm" autocomplete="off">
+    <label for="gIn" class="hide">Ask Food Genie</label>
+    <input id="gIn" placeholder="e.g. cheap veg dinner / சைவ உணவு">
+    <button type="button" id="gMic" class="hide" aria-label="Speak your wish">🎤</button>
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><h2 id="dlgT">Start a new cart?</h2><p id="dlgP"></p><div class="btns"><button type="button" id="dlgN">Keep cart</button><button type="button" class="y" id="dlgY">Start new</button></div></div></div>
+
+<script>
+{
+const PH={dosa:'Masala_dosa_01.jpg',dosa2:'MasalaDosa.jpg',idli:'Idli_Sambar_Chutney_in_Madras.JPG',idli2:'Idlis_with_Sambar_and_Coconut_Chutney.JPG',vada:'Medu_Vada.JPG',vada2:'Medu_Vada_with_chutnies.jpg',pongal:'Pongal_Dish.JPG',coffee:'South_Indian_filter_coffee.JPG',coffee2:'Filter_Kaapi.jpg',meals:'Veg_Full_Meals_in_Tamil_Nadu.JPG',meals2:'Meal_BananaLeaf.JPG',bir:'Chicken_Biryani_in_Chennai.jpg',bir2:'Chicken_Biryani.jpg',vegbir:'Vegetable_Biryani.JPG',c65:'Chicken_65.jpg',c65b:'Chicken_65_(Dish).jpg',chet:'ChickenChettinad.JPG',curry:'Chicken_curry.jpg',prawn:'Prawn_chettinad_curry.JPG',fish:'Chennai_Beach_fish_fry.jpg',fish2:'Fish_Masala_Fry.jpg',parotta:'Thoothukudi_Fried_Parotta_with_Salna_and_Desi_Chicken_Gravy-Thoothukudi-Tamil_Nadu-DED_018.jpg',idiyap:'Iddiyappam_with_Lamb_Curry_-_Chennai_Banana_Leaf,_Syndal_(359316044).jpg',kothu:'Chicken_Kothu_Parotta.jpg',kothu2:'Veg_Kothu_Parotta_served_in_Tamil_Nadu.JPG',gj2:'Gulab_jamun_1.jpg',rava_dosa:'Rava_dosa.JPG',mini_idli:'Mini_Idlis_in_Sambar.JPG',chole:'Chole_Bhature_1.jpg'};
+const img=(k,alt)=>k?`<img src="photos/${k}.webp" alt="${alt||''}" loading="lazy">`:`<span class="noimg">${esc((alt||'').slice(0,1))}</span>`;
+
+const AREAS=[['T. Nagar',13.0418,80.2341],['Adyar',13.0067,80.2570],['Anna Nagar',13.0850,80.2101],['Velachery',12.9815,80.2180],['Mylapore',13.0339,80.2696],['Nungambakkam',13.0604,80.2425],['Egmore',13.0732,80.2609],['Triplicane',13.0588,80.2756],['Besant Nagar',12.9990,80.2668],['Guindy',13.0067,80.2206],['Vadapalani',13.0500,80.2121],['Kodambakkam',13.0521,80.2255],['Porur',13.0382,80.1565],['Sholinganallur (OMR)',12.9010,80.2279],['Tambaram',12.9249,80.1000],['Perambur',13.1210,80.2330]];
+
+const MENUS={
+sb:`Tiffin|Idli (2)|60|1|With sambar and coconut chutney
+Tiffin|Mini idli in sambar (14)|90|1|Button idlis soaked in ghee sambar
+Tiffin|Medu vada (2)|70|1|Crisp outside, soft inside
+Tiffin|Sambar vada|80|1|
+Tiffin|Rasam vada|80|1|
+Tiffin|Curd vada|90|1|
+Tiffin|Ven pongal|90|1|Rice and moong dal with pepper and ghee
+Tiffin|Rava kichadi|85|1|
+Tiffin|Poori masala|110|1|
+Tiffin|Chapathi kurma|110|1|
+Dosa|Plain dosa|90|1|
+Dosa|Masala dosa|120|1|Potato masala, sambar and chutneys
+Dosa|Ghee roast dosa|140|1|Paper-thin and golden
+Dosa|Paper roast|150|1|
+Dosa|Onion rava dosa|140|1|
+Dosa|Mysore masala dosa|140|1|
+Dosa|Podi dosa|130|1|
+Dosa|Onion uthappam|130|1|
+Dosa|Adai avial|150|1|
+Meals|South Indian meals|210|1|Rice, sambar, rasam, poriyal, kootu, curd, payasam
+Meals|Mini meals|160|1|
+Meals|North Indian thali|260|1|
+Meals|Curd rice|90|1|
+Meals|Sambar rice|100|1|
+Meals|Lemon rice|90|1|
+Meals|Veg biryani|180|1|
+Snacks|Onion bajji|70|1|
+Snacks|Bonda (2)|60|1|
+Snacks|Samosa (2)|60|1|
+Snacks|Pav bhaji|130|1|
+Snacks|Bhel puri|90|1|
+Sweets|Gulab jamun (2)|70|1|
+Sweets|Rava kesari|70|1|
+Sweets|Badam halwa|120|1|
+Sweets|Payasam|80|1|
+Drinks|Filter coffee|50|1|Strong decoction, frothy milk
+Drinks|Tea|40|1|
+Drinks|Badam milk|80|1|
+Drinks|Rose milk|70|1|
+Drinks|Fresh lime soda|70|1|`,
+mi:`Idli|Idli (4) with 4 chutneys|90|1|Soft idlis with sambar and chutneys
+Idli|Ghee podi idli|110|1|Tossed in gunpowder and ghee
+Idli|Mini idli|100|1|
+Idli|Ghee pongal|95|1|Peppery, with cashews
+Idli|Medu vada|50|1|
+Idli|Sambar vada|60|1|
+Dosa|Plain dosa|85|1|
+Dosa|Masala dosa|110|1|
+Dosa|Ghee roast|140|1|Crisp and buttery
+Dosa|Podi dosa|120|1|
+Dosa|Kal dosa set (2)|110|1|
+Dosa|Onion uthappam|120|1|
+Specials|Appam with coconut milk|110|1|
+Specials|Idiyappam (3)|90|1|
+Specials|Ghee paniyaram|90|1|
+Rice|Curd rice|90|1|
+Rice|Lemon rice|85|1|
+Drinks|Jigarthanda|110|1|Madurai's cold milk, almond gum and ice cream
+Drinks|Filter coffee|45|1|Served in a tumbler and davara
+Drinks|Rose milk|60|1|`,
+rc:`Tiffin|Sambar idli|70|1|Idlis drowned in their famous sambar
+Tiffin|Ghee sambar idli|85|1|
+Tiffin|Mini idli|85|1|
+Tiffin|Vada (2)|55|1|
+Tiffin|Sambar vada|65|1|
+Tiffin|Pongal|85|1|
+Tiffin|Pongal vada combo|120|1|Pongal with one vada
+Tiffin|Rava kichadi|75|1|
+Tiffin|Poori masala|95|1|
+Tiffin|Chapathi kurma|95|1|
+Dosa|Plain dosa|80|1|
+Dosa|Masala dosa|110|1|
+Dosa|Rava dosa|120|1|
+Dosa|Onion uthappam|110|1|
+Snacks|Bonda (2)|50|1|
+Snacks|Bajji|60|1|
+Sweets|Rava kesari|60|1|
+Drinks|Filter coffee|40|1|Old-style degree coffee
+Drinks|Tea|30|1|`,
+bu:`Starters|Chicken 65|260|0|Spicy deep-fried chicken, a Chennai classic
+Starters|Chicken lollipop|260|0|
+Starters|Chilli chicken|270|0|
+Starters|Pepper chicken|280|0|
+Starters|Mutton chukka|360|0|
+Starters|Fish masala fry|300|0|Seer fish, red masala
+Starters|Prawn 65|340|0|
+Biryani|Chicken biryani|280|0|With brinjal curry and raita
+Biryani|Mutton biryani|360|0|
+Biryani|Prawn biryani|380|0|
+Biryani|Egg biryani|200|0|
+Biryani|Veg biryani|200|1|
+Parotta|Parotta (2) with salna|120|0|Layered parottas, chicken salna
+Parotta|Ceylon parotta|140|0|
+Parotta|Chicken kothu parotta|220|0|Minced parotta, egg and chicken on the tawa
+Parotta|Egg kothu parotta|180|0|
+Mains|Chicken tikka masala|290|0|
+Mains|Mutton rogan josh|340|0|
+Mains|Butter naan|60|1|
+Mains|Chicken fried rice|220|0|
+Desserts|Bread halwa|90|1|
+Desserts|Falooda|140|1|
+Drinks|Fresh lime soda|70|1|`,
+an:`Starters|Chicken 65|250|0|Crisp and fiery
+Starters|Pepper chicken|280|0|
+Starters|Nattu kozhi varuval|320|0|Country chicken dry roast
+Starters|Mutton chukka|360|0|
+Starters|Mutton pepper fry|360|0|
+Starters|Mutton kola urundai|300|0|Spiced mince balls
+Starters|Kaadai (quail) fry|280|0|
+Seafood|Vanjiram fish fry|380|0|
+Seafood|Fish curry|320|0|
+Seafood|Prawn Chettinad|360|0|Prawns in a fiery Chettinad masala
+Seafood|Crab masala|420|0|
+Curries|Chicken Chettinad|290|0|Black pepper and kalpasi gravy
+Curries|Mutton curry|340|0|
+Curries|Veg kurma|180|1|
+Biryani|Chicken biryani|280|0|
+Biryani|Mutton biryani|360|0|
+Biryani|Egg biryani|190|0|
+Breads|Idiyappam with mutton curry|250|0|String hoppers and mutton gravy
+Breads|Appam (2)|80|1|
+Breads|Parotta (2) with salna|100|0|
+Breads|Chicken kothu parotta|210|0|
+Rice|Rice with kara kuzhambu|120|1|`,
+dt:`Biryani|Chicken biryani|300|0|Seeraga samba rice, with egg
+Biryani|Mutton biryani|380|0|Tender goat, Dindigul style
+Biryani|Chicken 65 biryani|330|0|
+Biryani|Egg biryani|200|0|
+Biryani|Kuska (plain biryani)|160|0|
+Biryani|Veg biryani|220|1|
+Starters|Chicken 65|240|0|Boneless, curry-leaf tempered
+Starters|Pepper chicken|270|0|
+Starters|Chilli chicken|260|0|
+Starters|Mutton chukka|360|0|
+Starters|Mutton kola urundai|290|0|
+Starters|Fish 65|300|0|
+Parotta|Parotta with salna|110|0|Flaky, with chicken salna
+Parotta|Kothu parotta|210|0|
+Desserts|Bread halwa|90|1|
+Extras|Raita|30|1|`,
+ph:`Curries|Country chicken curry|240|0|Nattu kozhi in a coconut gravy
+Curries|Fish curry|260|0|
+Curries|Prawn masala|320|0|
+Curries|Crab gravy|380|0|
+Fry|Chicken pepper fry|260|0|
+Fry|Chicken 65|230|0|
+Fry|Mutton fry|340|0|
+Fry|Mutton liver fry|280|0|
+Fry|Brain fry|300|0|
+Fry|Fish fry|280|0|Whole fish, beach-style masala
+Rice|Chicken biryani|270|0|Home-style, mildly spiced
+Rice|Mutton biryani|340|0|
+Rice|Non-veg meals|220|0|
+Parotta|Parotta (2)|90|0|
+Parotta|Kothu parotta|200|0|With egg and salna
+Egg|Egg podimas|90|0|
+Egg|Omelette|60|0|`,
+sg:`Meals|Special meals|240|1|Full banana-leaf spread
+Meals|Mini meals|170|1|
+Meals|North Indian thali|280|1|
+Tiffin|Idli (3)|65|1|
+Tiffin|Medu vada|70|1|
+Tiffin|Pongal|90|1|
+Tiffin|Poori masala|110|1|
+Dosa|Masala dosa|125|1|With three chutneys
+Dosa|Ghee roast|145|1|
+Dosa|Rava onion dosa|145|1|
+Dosa|Mysore masala dosa|145|1|
+Dosa|Onion uthappam|130|1|
+North Indian|Chole bhature|160|1|
+North Indian|Paneer butter masala|240|1|
+North Indian|Butter naan|60|1|
+Rice|Veg biryani|210|1|Vegetables, saffron rice, raita
+Chinese|Veg fried rice|190|1|
+Chinese|Gobi manchurian|180|1|
+Chinese|Veg kothu parotta|180|1|Parotta tossed with vegetables
+Snacks|Pav bhaji|140|1|
+Sweets|Gulab jamun (2)|80|1|
+Sweets|Rasmalai (2)|110|1|
+Drinks|Filter coffee|50|1|
+Drinks|Fresh juice|90|1|`,
+a2:`Sweets|Gulab jamun (4)|140|1|Soft, syrupy
+Sweets|Mysore pak (250 g)|220|1|
+Sweets|Kaju katli (250 g)|320|1|
+Sweets|Badam halwa|160|1|
+Sweets|Jangiri (250 g)|140|1|
+Sweets|Laddu (2)|80|1|
+Sweets|Rava kesari|70|1|
+Savouries|Mixture (200 g)|90|1|
+Savouries|Murukku (200 g)|100|1|
+Savouries|Ribbon pakoda (200 g)|90|1|
+Tiffin|Idli (2)|60|1|
+Tiffin|Medu vada|50|1|
+Tiffin|Pongal|85|1|
+Tiffin|Masala dosa|125|1|
+Tiffin|Ghee roast dosa|130|1|Crisp and golden
+Meals|Mini meals|170|1|Rice with sambar, rasam, curd and sides
+Meals|Full meals|220|1|
+Meals|Veg biryani|190|1|
+Chaat|Samosa (2)|60|1|
+Chaat|Pani puri|70|1|
+Drinks|Filter coffee|45|1|Fresh decoction
+Drinks|Badam milk|80|1|`,
+jk:`Meals|Kongu non-veg meals|320|0|Rice with chicken, mutton and fish gravies
+Biryani|Chicken biryani|290|0|Seeraga samba, Kongu style
+Biryani|Mutton biryani|370|0|
+Chicken|Pallipalayam chicken|300|0|Coconut slivers, dry red chilli
+Chicken|Pepper chicken|280|0|Dry pepper roast
+Chicken|Pichi potta kozhi|300|0|Shredded chicken fry
+Chicken|Chicken 65|260|0|
+Mutton|Mutton chukka|380|0|
+Mutton|Mutton kola urundai|300|0|
+Mutton|Liver fry|290|0|
+Seafood|Fish masala fry|320|0|Thick-cut, Kongu masala
+Seafood|Nethili fry|260|0|Crisp anchovies
+Seafood|Prawn thokku|360|0|
+Seafood|Crab roast|400|0|
+Breads|Parotta with salna|110|0|With mutton salna
+Breads|Kal dosa (2)|60|1|
+Breads|Idiyappam (3)|60|1|
+Egg|Egg kalakki|80|0|`,
+am:`Scoops|Belgian dark chocolate|180|1|Rich, intense cocoa
+Scoops|Salted caramel|180|1|
+Scoops|Filter coffee ice cream|170|1|Chennai's kaapi as ice cream
+Scoops|Tender coconut|170|1|
+Scoops|Alphonso mango|170|1|Seasonal
+Scoops|Rose pistachio|190|1|
+Sundaes|Hot fudge sundae|260|1|
+Sundaes|Brownie with ice cream|240|1|Warm brownie, vanilla scoop
+Cones|Waffle cone, single scoop|160|1|
+Shakes|Chocolate milkshake|220|1|`,
+na:`Ice creams|Tender coconut (100 g)|100|1|Their best-known flavour
+Ice creams|Sitaphal (100 g)|110|1|Custard apple
+Ice creams|Alphonso mango (100 g)|110|1|
+Ice creams|Chikoo (100 g)|100|1|
+Ice creams|Jackfruit (100 g)|110|1|
+Ice creams|Roasted almond (100 g)|120|1|
+Ice creams|Chocolate (100 g)|100|1|
+Ice creams|Kaju draksh (100 g)|120|1|
+Ice creams|Coffee walnut (100 g)|120|1|
+Ice creams|Strawberry (100 g)|110|1|
+Packs|Tender coconut family pack (500 g)|420|1|`,
+ar:`Cones|Vanilla cone|50|1|
+Cones|Chocolate cone|60|1|
+Cups|Butterscotch cup|60|1|
+Cups|Tutti frutti cup|60|1|
+Kulfi|Malai kulfi|50|1|
+Kulfi|Pista kulfi|60|1|
+Sundaes|Chocolate sundae|140|1|
+Sundaes|Falooda|130|1|
+Bricks|Cassata slice|80|1|
+Packs|Vanilla family pack (1 L)|220|1|`,
+br:`Scoops|Mississippi mud|140|1|
+Scoops|Pralines n cream|140|1|
+Scoops|Cotton candy|130|1|
+Scoops|Belgian chocolate|150|1|
+Scoops|Mango|130|1|
+Sundaes|Brownie sundae|280|1|
+Sundaes|Banana split|300|1|
+Shakes|Chocolate thick shake|240|1|
+Cakes|Ice cream cake (500 g)|650|1|`
+};
+const PMAP={
+'masala dosa':'dosa','ghee roast dosa':'dosa2','ghee roast':'dosa2','paper roast':'dosa2',
+'idli (2)':'idli','sambar idli':'idli','ghee sambar idli':'idli','idli (4) with 4 chutneys':'idli2','idli (3)':'idli2',
+'medu vada':'vada','medu vada (2)':'vada2','vada (2)':'vada2',
+'ven pongal':'pongal','pongal':'pongal','ghee pongal':'pongal','pongal vada combo':'pongal',
+'filter coffee':'coffee','south indian meals':'meals','full meals':'meals','special meals':'meals2',
+'chicken biryani':'bir','veg biryani':'vegbir','chicken 65':'c65b','chicken chettinad':'chet','country chicken curry':'curry',
+'prawn chettinad':'prawn','prawn masala':'prawn','fish fry':'fish','vanjiram fish fry':'fish','fish masala fry':'fish2',
+'parotta with salna':'parotta','parotta (2) with salna':'parotta','idiyappam with mutton curry':'idiyap',
+'chicken kothu parotta':'kothu','kothu parotta':'kothu','egg kothu parotta':'kothu','veg kothu parotta':'kothu2',
+'gulab jamun (2)':'gj2','gulab jamun (4)':'gj2',
+'rava dosa':'rava_dosa','onion rava dosa':'rava_dosa','rava onion dosa':'rava_dosa','mini idli in sambar (14)':'mini_idli','mini idli':'mini_idli','chole bhature':'chole'};
+function photoFor(n){return PMAP[n.toLowerCase()]||null}
+const R=[
+ {id:'sb',n:'Saravana Bhavan',area:'T. Nagar',ll:[13.0418,80.2341],cu:'South Indian, pure veg',r:4.3,veg:1,prep:12,off:'Free coffee above ₹300',cover:'dosa'},
+ {id:'mi',n:'Murugan Idli Shop',area:'T. Nagar',ll:[13.0447,80.2392],cu:'Idli, Madurai tiffin, pure veg',r:4.4,veg:1,prep:10,off:'',cover:'idli2'},
+ {id:'rc',n:'Ratna Cafe',area:'Triplicane',ll:[13.0583,80.2768],cu:'Sambar idli, South Indian, pure veg',r:4.2,veg:1,prep:10,off:'Extra sambar free',cover:'idli'},
+ {id:'bu',n:'Buhari Hotel',area:'Anna Salai',ll:[13.0627,80.2685],cu:'Biryani, Chicken 65, Mughlai',r:4.1,veg:0,prep:20,off:'10% off above ₹600',cover:'c65'},
+ {id:'an',n:'Anjappar Chettinad',area:'Nungambakkam',ll:[13.0598,80.2422],cu:'Chettinad, non-veg',r:4.2,veg:0,prep:22,off:'Flat ₹75 off',cover:'chet'},
+ {id:'dt',n:'Dindigul Thalappakatti',area:'Vadapalani',ll:[13.0503,80.2121],cu:'Biryani, seeraga samba',r:4.3,veg:0,prep:18,off:'Free Chicken 65 above ₹799',cover:'bir2'},
+ {id:'ph',n:'Ponnusamy Hotel',area:'Royapettah',ll:[13.0547,80.2634],cu:'Non-veg, Tamil home style',r:4.0,veg:0,prep:20,off:'',cover:'curry'},
+ {id:'sg',n:'Sangeetha Veg Restaurant',area:'Mylapore',ll:[13.0336,80.2693],cu:'South Indian, North Indian, pure veg',r:4.3,veg:1,prep:15,off:'20% off up to ₹100',cover:'meals2'},
+ {id:'a2',n:'Adyar Ananda Bhavan (A2B)',area:'Adyar',ll:[13.0063,80.2574],cu:'Sweets, snacks, South Indian, pure veg',r:4.1,veg:1,prep:12,off:'Free delivery on sweets',cover:'gj2'},
+ {id:'jk',n:'Junior Kuppanna',area:'Kodambakkam',ll:[13.0521,80.2255],cu:'Kongu non-veg',r:4.2,veg:0,prep:20,off:'₹50 off above ₹499',cover:'fish2'},
+ {id:'am',n:'Amadora Gourmet Ice Cream',area:'Nungambakkam',ll:[13.0569,80.2425],cu:'Ice cream, desserts',r:4.6,veg:1,prep:5,off:'',cover:null},
+ {id:'na',n:'Naturals Ice Cream',area:'Besant Nagar',ll:[12.9996,80.2669],cu:'Ice cream, fruit flavours',r:4.5,veg:1,prep:5,off:'Free scoop above ₹500',cover:null},
+ {id:'ar',n:'Arun Ice Creams',area:'Anna Nagar',ll:[13.0860,80.2100],cu:'Ice cream, kulfi, falooda',r:4.1,veg:1,prep:5,off:'',cover:null},
+ {id:'br',n:'Baskin-Robbins',area:'T. Nagar',ll:[13.0408,80.2337],cu:'Ice cream, sundaes, shakes',r:4.2,veg:1,prep:5,off:'10% off sundaes',cover:null}
+].map(r=>({...r,m:MENUS[r.id].trim().split('\n').map((l,i)=>{const[c,n,p,v,d]=l.split('|');return{id:r.id+i,c,n,p:+p,v:+v,d:d||'',ph:photoFor(n)}})}));
+
+const ALL=R.flatMap(r=>r.m.map(m=>({...m,rid:r.id})));
+const PAYS=[{id:'upi',n:'UPI',s:'Google Pay, PhonePe, Paytm or any UPI app'},{id:'card',n:'Credit or debit card',s:'You enter card details on the next secure step'},{id:'net',n:'Net banking',s:'All major Indian banks'},{id:'cod',n:'Cash on delivery',s:'Pay the rider in cash or by UPI at the door'}];
+const FILTERS=['Nearest','Pure veg','Rating 4.3+','Within 5 km','Offers'];
+const GST=.05,MAXKM=15,FREEOVER=750;
+const $=s=>document.querySelector(s);
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rest=id=>R.find(r=>r.id===id);
+
+let st={view:'home',rid:null,cartRid:null,cart:{},cat:'All',filter:'Nearest',q:'',area:'T. Nagar',me:null,form:{},order:null};
+const save=()=>{try{localStorage.setItem('foodieee2',JSON.stringify(st))}catch(e){}};
+
+function here(){if(st.me)return st.me;const a=AREAS.find(a=>a[0]===st.area)||AREAS[0];return[a[1],a[2]]}
+function km(r){const[a,b]=here(),[c,d]=r.ll,E=6371,t=x=>x*Math.PI/180;
+ const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;
+ return Math.max(0.5,Math.round(2*E*Math.asin(Math.sqrt(h))*1.3*10)/10);}
+const fee=k=>k<=2?20:Math.round(20+(k-2)*8);
+const eta=r=>Math.round(r.prep+8+km(r)*3.5);
+const far=r=>km(r)>MAXKM;
+
+function totals(){
+ const items=Object.entries(st.cart).filter(([,q])=>q>0).map(([id,q])=>({...ALL.find(m=>m.id===id),q})).filter(i=>i.n);
+ const sub=items.reduce((a,i)=>a+i.p*i.q,0),count=items.reduce((a,i)=>a+i.q,0),cr=rest(st.cartRid);
+ const k=cr?km(cr):0,f=sub&&cr&&sub<=FREEOVER?fee(k):0,gst=Math.round(sub*GST);
+ const tip=sub?(+st.tip||0):0;
+ return{items,sub,count,km:k,fee:f,gst,tip,total:sub+f+gst+tip};
+}
+const qtyCtl=(id,q)=>`<span class="qty"><button type="button" data-d="${id}" aria-label="Remove one">−</button><b>${q}</b><button type="button" data-a="${id}" aria-label="Add one">+</button></span>`;
+const billHTML=t=>`<div class="line"><span>Item total</span><span>${rs(t.sub)}</span></div>
+ <div class="line"><span>Delivery fee <small>(${t.km} km)</small></span><span>${t.fee?rs(t.fee):'<b style="color:var(--veg)">Free</b>'}</span></div>
+ <div class="line"><span>GST (5%)</span><span>${rs(t.gst)}</span></div>
+ ${t.tip?`<div class="line"><span>Tip for your rider</span><span>${rs(t.tip)}</span></div>`:''}
+ <div class="line t"><span>To pay</span><span>${rs(t.total)}</span></div>`;
+
+$('#area').innerHTML=AREAS.map(a=>`<option>${a[0]}</option>`).join('');
+function locLabel(){$('#locMsg').textContent=st.me?'Using your current location.':''}
+$('#area').onchange=e=>{st.area=e.target.value;st.me=null;locLabel();save();render()};
+$('#gps').onclick=()=>{
+ const msg=$('#locMsg');
+ if(!navigator.geolocation){msg.textContent='Location is not available here. Pick your area instead.';return}
+ msg.textContent='Finding you…';
+ try{navigator.geolocation.getCurrentPosition(p=>{
+   st.me=[p.coords.latitude,p.coords.longitude];
+   let best=AREAS[0],bd=1e9;AREAS.forEach(a=>{const d=(a[1]-st.me[0])**2+(a[2]-st.me[1])**2;if(d<bd){bd=d;best=a}});
+   st.area=best[0];$('#area').value=best[0];locLabel();save();render();
+ },()=>{msg.textContent='Location was blocked in this preview. Pick your area from the list.'},{timeout:8000,maximumAge:600000})}
+ catch(e){msg.textContent='Location was blocked in this preview. Pick your area from the list.'}
+};
+
+const QUICK=['Biryani','Dosa','Idli','Ice cream','Chettinad','Parotta','Seafood','Sweets','Coffee'];
+function renderHome(){
+ $('#quick').innerHTML=QUICK.map(q=>`<button type="button" data-qk="${q}" class="${st.q.toLowerCase()===q.toLowerCase()?'on':''}">${q}</button>`).join('')+(st.q?'<button type="button" data-qk="">Clear</button>':'');
+ $('#filters').innerHTML=FILTERS.map(f=>`<button type="button" data-f2="${f}" class="${f===st.filter?'on':''}">${f}</button>`).join('');
+ const q=st.q.toLowerCase();
+ let list=R.filter(r=>(st.filter!=='Pure veg'||r.veg)&&(st.filter!=='Rating 4.3+'||r.r>=4.3)&&(st.filter!=='Within 5 km'||km(r)<=5)&&(st.filter!=='Offers'||r.off)
+  &&(!q||(r.n+' '+r.cu+' '+r.area+' '+r.m.map(m=>m.n).join(' ')).toLowerCase().includes(q)));
+ list.sort((a,b)=>km(a)-km(b));
+ const tb=st.order&&trackState(st.order);$('#rests').innerHTML=(tb&&tb.i<4?`<button type="button" class="track" id="goTrack">Track order #${st.order.id}<small>${tb.label} · ${esc(st.order.rn)}</small></button>`:'')+(list.length?list.map(r=>{const k=km(r);return `<button type="button" class="rest" data-r="${r.id}">
+  <div class="cover">${img(r.cover,r.n)}${r.off?`<span class="off">${r.off}</span>`:''}${far(r)?'<span class="far">Too far to deliver</span>':''}</div>
+  <div class="body"><h3>${r.n}<span class="rate">★ ${r.r}</span></h3><p>${r.cu} · ${r.area}</p>
+  <div class="meta"><span>${k} km</span><span>${eta(r)} min</span><span>${rs(fee(k))} delivery · free above ₹750</span>${r.veg?'<span class="pv">Pure veg</span>':''}</div></div></button>`}).join('')
+  :'<p class="empty">No restaurants match. Try another search or filter.</p>');
+}
+$('#credits').innerHTML='Food photos from Wikimedia Commons, used under their Creative Commons licences. Tap a name for the author and licence:<br>'+Object.values(PH).map(f=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g,' '))}</a>`).join(' · ');
+
+function renderMenu(){
+ const r=rest(st.rid),k=km(r);
+ $('#rinfo').innerHTML=`<span class="rate">★ ${r.r}</span><span>${k} km · ${eta(r)} min</span><span>${rs(fee(k))} delivery, free above ₹750</span>${r.off?`<span style="color:var(--coral)">${r.off}</span>`:''}${far(r)?'<span style="color:var(--nv)">Too far to deliver to your area</span>':''}`;
+ const cats=['All',...new Set(r.m.map(m=>m.c))];
+ if(!cats.includes(st.cat))st.cat='All';
+ $('#cats').innerHTML=cats.map(c=>`<button type="button" data-c="${c}" class="${c===st.cat?'on':''}">${c}</button>`).join('');
+ const mq=($('#mq').value||'').toLowerCase();
+ const list=r.m.filter(m=>(st.cat==='All'||m.c===st.cat)&&(!mq||(m.n+' '+m.d+' '+m.c).toLowerCase().includes(mq)));
+ $('#menu').innerHTML=(list.length?list.map(m=>{
+  const q=st.cartRid===r.id?(st.cart[m.id]||0):0,btn=far(r)?'':q?qtyCtl(m.id,q):`<button type="button" class="add" data-a="${m.id}">ADD</button>`;
+  const txt=`<div><i class="dot ${m.v?'v':'n'}" title="${m.v?'Veg':'Non-veg'}"></i><h3>${m.n}</h3><span class="price">${rs(m.p)}</span>${m.d?`<p>${m.d}</p>`:''}</div>`;
+  return m.ph?`<div class="item">${txt}<div class="pic">${img(m.ph,m.n)}${btn}</div></div>`:`<div class="item np">${txt}<div class="act">${btn}</div></div>`}).join(''):'<p class="empty">No dishes match.</p>')+`<p class="sample">${r.m.length} dishes. Menu and prices are approximate, based on what this place is known for.</p>`;
+}
+
+function renderCart(){
+ const t=totals(),r=rest(st.cartRid);
+ $('#cFrom').innerHTML=r?`${img(r.cover,'')}<div><b>${r.n}</b><small>${r.area} · ${t.km} km · ${eta(r)} min</small></div>`:'';
+ if(!t.items.length){$('#cartList').innerHTML='<p class="empty">Your cart is empty.</p>';$('#bill').innerHTML='';return}
+ const left=FREEOVER+1-t.sub;
+ $('#cartList').innerHTML=(left>0?`<div class="free">Add ${rs(left)} more for free delivery<i><b style="width:${Math.min(100,t.sub/FREEOVER*100)}%"></b></i></div>`:'<div class="free">You have free delivery on this order</div>')+t.items.map(i=>`<div class="ci"><span class="n"><i class="dot ${i.v?'v':'n'}"></i> ${i.n}<small>${rs(i.p)} each</small></span>${qtyCtl(i.id,i.q)}<b>${rs(i.p*i.q)}</b></div>`).join('');
+ $('#bill').innerHTML=billHTML(t);
+}
+
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const tlabel=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return `${(h%12)||12}:${pad(mi)} ${h<12?'AM':'PM'}`};
+function slotsFor(key){const now=new Date(),out=[],earliest=key===dkey(now)?now.getHours()*60+now.getMinutes()+60:0;
+ for(let m=7*60;m<=22*60+30;m+=30)if(m>=earliest)out.push(m);return out}
+function fillDates(){
+ const now=new Date(),opts=[];
+ for(let i=0;i<8;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=dkey(d);if(!slotsFor(k).length)continue;
+  opts.push(`<option value="${k}">${i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'short'})}, ${d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</option>`)}
+ $('#date').innerHTML=opts.join('');
+ if(st.form.date&&[...$('#date').options].some(o=>o.value===st.form.date))$('#date').value=st.form.date;
+ fillSlots();
+}
+function fillSlots(){
+ $('#slot').innerHTML=slotsFor($('#date').value).map(m=>`<option value="${m}">${tlabel(m)} – ${tlabel(m+30)}</option>`).join('');
+ if(st.form.slot&&[...$('#slot').options].some(o=>o.value===String(st.form.slot)))$('#slot').value=st.form.slot;
+}
+
+const FIELDS=['name','flat','street','landmark','city','pin','instr','phone','email','upi','date','slot'];
+function readForm(){const f={};FIELDS.forEach(k=>f[k]=$('#'+k).value.trim());
+ f.when=document.querySelector('[name=when]:checked').value;f.pay=(document.querySelector('[name=pay]:checked')||{}).value||'';st.form=f;save();return f}
+function writeForm(){
+ FIELDS.forEach(k=>{if(st.form[k]!=null&&k!=='date'&&k!=='slot')$('#'+k).value=st.form[k]});
+ if(!st.form.city)$('#city').value='Chennai';
+ if(st.form.when)document.querySelector(`[name=when][value=${st.form.when}]`).checked=true;
+ if(st.form.pay){const r=document.querySelector(`[name=pay][value=${st.form.pay}]`);if(r)r.checked=true}
+ syncForm();
+}
+function syncForm(){
+ $('#sched').classList.toggle('hide',document.querySelector('[name=when]:checked').value!=='later');
+ $('#upiBox').classList.toggle('hide',(document.querySelector('[name=pay]:checked')||{}).value!=='upi');
+}
+const RULES={name:f=>f.name.length>1,flat:f=>!!f.flat,street:f=>f.street.length>2,city:f=>f.city.length>1,pin:f=>/^[1-9]\d{5}$/.test(f.pin),
+ date:f=>f.when!=='later'||!!f.date,slot:f=>f.when!=='later'||!!f.slot,phone:f=>/^[6-9]\d{9}$/.test(f.phone),
+ email:f=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email),pay:f=>!!f.pay,upi:f=>f.pay!=='upi'||/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(f.upi)};
+function validate(){const f=readForm();let first=null;
+ Object.entries(RULES).forEach(([k,ok])=>{const good=ok(f),box=k==='pay'?$('#pays'):document.querySelector(`[data-f=${k}]`);if(box)box.classList.toggle('bad',!good);if(!good&&!first)first=box});
+ return first}
+function placeOrder(){
+ const f=readForm(),t=totals(),r=rest(st.cartRid);let e;
+ if(f.when==='later'){const [y,mo,d]=f.date.split('-').map(Number);e=new Date(y,mo-1,d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+', '+tlabel(+f.slot)+' – '+tlabel(+f.slot+30)}
+ else{const a=new Date(Date.now()+eta(r)*60000);e='Today by '+a.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}
+ const travel=Math.max(6,eta(r)-r.prep);let startMs=Date.now();
+ if(f.when==='later'){const [y,mo,d]=f.date.split('-').map(Number);startMs=new Date(y,mo-1,d).getTime()+(+f.slot)*60000-eta(r)*60000}
+ st.order={id:'FDE'+Date.now().toString().slice(-6),eta:e,t,f,rn:r.n,rid:r.id,prep:r.prep,travel,startMs,sched:f.when==='later',home:st.me?'your location':st.area,placed:new Date().toLocaleString('en-IN')};
+ st.cart={};st.cartRid=null;st.tip=0;st.tipOther=false;$('#tipOther').value='';$('#rider').dataset.on='';$('#map').innerHTML='';$('#callMsg').textContent='';go('sum');
+}
+function renderSum(){
+ const o=st.order;if(!o){st.view='home';return render()}
+ renderTrack();
+ const f=o.f,pay=PAYS.find(p=>p.id===f.pay);
+ $('#oid').textContent='#'+o.id;$('#ofrom').textContent=o.rn;$('#eta').textContent=o.eta;
+ $('#sItems').innerHTML=o.t.items.map(i=>`<div class="line"><span><i class="dot ${i.v?'v':'n'}"></i> ${i.q} × ${i.n}</span><span>${rs(i.p*i.q)}</span></div>`).join('');
+ $('#sBill').innerHTML='<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:6px">'+billHTML(o.t)+'</div>';
+ const addr=[f.flat,f.street,f.landmark&&('Near '+f.landmark),f.city+' '+f.pin].filter(Boolean).join(', ');
+ const rows=[['Name',f.name],['Address',addr],f.instr&&['Note',f.instr],['When',f.when==='later'?'Scheduled':'As soon as possible'],['Mobile','+91 '+f.phone],['Email',f.email],
+  ['Payment',pay.n+(f.pay==='upi'?' ('+f.upi+')':'')+(f.pay==='cod'?'':' (not charged in preview)')],['Placed',o.placed]].filter(Boolean);
+ $('#sInfo').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+}
+
+const STEP={home:-1,menu:0,cart:1,check:2,sum:3};
+function go(v){st.view=v;save();render();window.scrollTo(0,0)}
+function render(){
+ document.body.classList.toggle('rider',!!(st.user&&st.user.role==='rider'));
+ $('#who').innerHTML=st.user?`+91 ${st.user.phone.slice(0,5)} ${st.user.phone.slice(5)}<button type="button" id="logout">Log out</button>`:'';
+ if(st.user&&st.user.role==='rider'){['home','menu','cart','check','sum'].forEach(k=>$('#v-'+k).classList.add('hide'));$('#v-rider').classList.remove('hide');
+  $('#ttl').textContent='Road Genie';$('#sub').textContent='Foodieee delivery partner app';$('#hd').className='sub';$('#back').style.display='none';
+  document.querySelectorAll('.steps span').forEach(s=>s.classList.remove('on'));renderRider();return}
+ $('#v-rider').classList.add('hide');
+ const v=st.view,t=totals(),r=rest(st.rid),cr=rest(st.cartRid);
+ ['home','menu','cart','check','sum'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));
+ const head={home:['Hungry, Chennai?','Famous places near you, nearest first'],menu:[r?r.n:'',r?r.cu+' · '+r.area:''],cart:['Your cart','Review items and quantities'],check:['Checkout','Address, time, contact and payment'],sum:['Track order','Live status of your order']}[v];
+ $('#ttl').textContent=head[0];$('#sub').textContent=head[1];
+ $('#hd').className=v==='home'?'home':v==='menu'?'':'sub';
+ $('#area').value=st.area;
+ $('#back').style.display=v==='home'||v==='sum'?'none':'block';
+ document.querySelectorAll('.steps span').forEach((s,i)=>s.classList.toggle('on',i<=STEP[v]));
+ const bar=$('#bar');bar.classList.remove('off');
+ const cartLine=()=>`${t.count} item${t.count>1?'s':''} · ${rs(t.sub)}<small>from ${cr.n}</small>`;
+ if(v==='home'){renderHome();if(t.count){$('#ctaL').innerHTML=cartLine();$('#ctaR').textContent='View cart →'}else bar.classList.add('off')}
+ if(v==='menu'){renderMenu();if(t.count){$('#ctaL').innerHTML=cartLine();$('#ctaR').textContent='View cart →'}else bar.classList.add('off')}
+ if(v==='cart'){renderCart();$('#ctaL').textContent=t.count?rs(t.total):'Cart is empty';$('#ctaR').textContent=t.count?'Checkout →':'Find food'}
+ if(v==='check'){renderTips();$('#asap').textContent=cr?`About ${eta(cr)} min`:'';$('#ctaL').textContent='Place order';$('#ctaR').textContent=rs(t.total)}
+ if(v==='sum'){renderSum();$('#ctaL').textContent='Browse restaurants';$('#ctaR').textContent='→'}
+ document.body.classList.toggle('noBar',bar.classList.contains('off'));
+}
+
+
+const TIPS=[0,20,30,50];
+function renderTips(){const t=+st.tip||0,other=st.tipOther;
+ $('#tips').innerHTML=TIPS.map(v=>`<button type="button" data-tip="${v}" class="${!other&&t===v?'on':''}">${v?rs(v):'No tip'}</button>`).join('')+`<button type="button" data-tip="other" class="${other?'on':''}">Other</button>`;
+ $('#tipOtherBox').classList.toggle('hide',!other)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;
+ if(b.dataset.tip==='other'){st.tipOther=true;st.tip=+$('#tipOther').value||0;renderTips();$('#tipOther').focus()}else{st.tipOther=false;st.tip=+b.dataset.tip;renderTips()}
+ save();if(st.view==='check')$('#ctaR').textContent=rs(totals().total)});
+$('#tipOther').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');st.tip=Math.min(500,+e.target.value||0);save();$('#ctaR').textContent=rs(totals().total)});
+
+let pending=null,toastT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2200)}
+function addItem(id){
+ const it=ALL.find(m=>m.id===id);if(!it)return;const rid=it.rid;
+ if(far(rest(rid)))return;
+ if(st.cartRid&&st.cartRid!==rid&&totals().count){pending=id;
+  $('#dlgP').textContent=`Your cart has dishes from ${rest(st.cartRid).n}. Starting a new cart from ${rest(rid).n} clears them.`;
+  $('#dlg').classList.remove('hide');$('#dlgY').focus();return}
+ st.cartRid=rid;st.cart[id]=(st.cart[id]||0)+1;save();render();renderGenieQty();
+ const t=totals();toast(`Added ${it.n}. `+(t.sub>FREEOVER?'Free delivery unlocked!':`Add ${rs(FREEOVER+1-t.sub)} more for free delivery.`));
+}
+$('#dlgN').onclick=()=>{pending=null;$('#dlg').classList.add('hide')};
+$('#dlgY').onclick=()=>{st.cart={};st.cartRid=null;$('#dlg').classList.add('hide');const p=pending;pending=null;addItem(p)};
+
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]'),d=e.target.closest('[data-d]'),c=e.target.closest('[data-c]'),f=e.target.closest('[data-f2]'),r=e.target.closest('[data-r]');
+ if(a)return addItem(a.dataset.a);
+ if(d){const k=d.dataset.d;st.cart[k]=Math.max(0,(st.cart[k]||0)-1);if(!st.cart[k])delete st.cart[k];if(!Object.keys(st.cart).length)st.cartRid=null;save();render();return renderGenieQty()}
+ if(c){st.cat=c.dataset.c;return render()}
+ const qk=e.target.closest('[data-qk]');if(qk){st.q=st.q.toLowerCase()===qk.dataset.qk.toLowerCase()?'':qk.dataset.qk;$('#q').value=st.q;return renderHome()}
+ if(f){st.filter=f.dataset.f2;return render()}
+ if(e.target.closest('#goTrack'))return go('sum');
+ if(r){st.rid=r.dataset.r;st.cat='All';$('#mq').value='';go('menu')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dlg').classList.contains('hide'))$('#dlgN').click();else if(!$('#genie').classList.contains('hide'))closeGenie()}});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderHome()});
+$('#mq').addEventListener('input',()=>renderMenu());
+$('#back').onclick=()=>go({menu:'home',cart:st.rid?'menu':'home',check:'cart'}[st.view]||'home');
+$('#again').onclick=()=>go('home');
+$('#cta').onclick=()=>{
+ const v=st.view,t=totals();
+ if(v==='home'||v==='menu')go('cart');
+ else if(v==='cart'){if(t.count)go('check');else go(st.rid?'menu':'home')}
+ else if(v==='check'){const bad=validate();if(bad){bad.scrollIntoView({block:'center',behavior:'smooth'});const i=bad.querySelector('input,select');if(i)i.focus({preventScroll:true})}else placeOrder()}
+ else go('home')
+};
+$('#pays').innerHTML=PAYS.map(p=>`<label class="opt"><input type="radio" name="pay" value="${p.id}"><span>${p.n}<small>${p.s}</small></span></label>`).join('')+'<div class="err">Choose a payment method</div>';
+$('#v-check').addEventListener('input',e=>{const box=e.target.closest('.f,.pays');if(box&&box.classList.contains('bad'))validate();else readForm()});
+$('#v-check').addEventListener('change',e=>{if(e.target.id==='date')fillSlots();syncForm();if($('#pays').classList.contains('bad'))validate();else readForm()});
+$('#v-check').addEventListener('submit',e=>e.preventDefault());
+['pin','phone'].forEach(k=>$('#'+k).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')}));
+
+
+
+/* ---------- login (demo OTP) ---------- */
+let lRole='customer',lCode='',lTimer=null,lLeft=0;
+function showLogin(){$('#login').classList.remove('hide');$('#l1').classList.remove('hide');$('#l2').classList.add('hide');selRole(lRole);$('#lPhone').value='';$('#sendOtp').disabled=true}
+function selRole(r){lRole=r;document.querySelectorAll('.role').forEach(b=>{b.classList.toggle('on',b.dataset.role===r);b.setAttribute('aria-pressed',b.dataset.role===r)})}
+document.querySelectorAll('.role').forEach(b=>b.onclick=()=>selRole(b.dataset.role));
+$('#lPhone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');$('#sendOtp').disabled=!/^[6-9]\d{9}$/.test(e.target.value)});
+$('#lPhone').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#sendOtp').disabled)$('#sendOtp').click()});
+function sendOtp(){
+ lCode=String(1000+Math.floor(Math.random()*9000));$('#lCode').textContent=lCode;$('#lerr').textContent='';
+ const n=$('#lPhone').value;$('#lSent').textContent=`We sent a 4-digit code to +91 ${n.slice(0,5)} ${n.slice(5)}.`;
+ document.querySelectorAll('#otp input').forEach(i=>i.value='');
+ $('#l1').classList.add('hide');$('#l2').classList.remove('hide');document.querySelector('#otp input').focus();
+ lLeft=30;clearInterval(lTimer);const t=()=>{$('#resend').textContent=lLeft>0?`Resend in ${lLeft}s`:'Resend OTP';$('#resend').disabled=lLeft>0;lLeft--};t();lTimer=setInterval(()=>{t();if(lLeft<-1)clearInterval(lTimer)},1000);
+}
+$('#sendOtp').onclick=sendOtp;$('#resend').onclick=sendOtp;
+$('#chg').onclick=()=>{$('#l2').classList.add('hide');$('#l1').classList.remove('hide');$('#lPhone').focus()};
+const boxes=[...document.querySelectorAll('#otp input')];
+boxes.forEach((b,i)=>{
+ b.addEventListener('input',()=>{const v=b.value.replace(/\D/g,'');if(v.length>1){v.slice(0,4).split('').forEach((c,j)=>{if(boxes[j])boxes[j].value=c});boxes[Math.min(3,v.length-1)].focus()}else{b.value=v;if(v&&boxes[i+1])boxes[i+1].focus()}if(boxes.every(x=>x.value))verify()});
+ b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus();if(e.key==='Enter')verify()});
+});
+function verify(){
+ const v=boxes.map(b=>b.value).join('');
+ if(v.length<4){$('#lerr').textContent='Enter all 4 digits.';return}
+ if(v!==lCode){$('#lerr').textContent='That code is not right. Check it and try again.';boxes.forEach(b=>b.value='');boxes[0].focus();return}
+ clearInterval(lTimer);st.user={role:lRole,phone:$('#lPhone').value};
+ if(lRole==='customer'&&!st.form.phone){st.form.phone=st.user.phone;$('#phone').value=st.user.phone}
+ if(lRole==='rider'&&!st.rider)st.rider={online:true,earn:0,done:0,active:null,reqs:[]};
+ $('#login').classList.add('hide');st.view='home';save();render();window.scrollTo(0,0);
+}
+$('#verify').onclick=verify;
+document.addEventListener('click',e=>{if(e.target.id==='logout'){st.user=null;save();closeGenie();$('#toast').classList.add('hide');showLogin()}});
+
+/* ---------- delivery partner (sample) ---------- */
+function newReq(){const r=R[Math.floor(Math.random()*R.length)],a=AREAS[Math.floor(Math.random()*AREAS.length)];
+ const k=Math.max(1,Math.round(Math.hypot((a[1]-r.ll[0])*111,(a[2]-r.ll[1])*108)*1.3*10)/10);
+ return{id:'FDE'+String(Math.floor(Math.random()*900000)+100000),rn:r.n,from:r.area,to:a[0],km:k,pay:Math.round(25+k*7),items:1+Math.floor(Math.random()*4)}}
+function earnHist(rd){
+ let seed=parseInt((st.user&&st.user.phone||'9000000000').slice(-5),10)||7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const out=[],now=new Date();
+ for(let i=6;i>=1;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),n=6+Math.floor(rnd()*12);
+  out.push({label:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),n,pay:n*(45+Math.floor(rnd()*20)),tips:Math.round(n*rnd()*18/10)*10})}
+ out.push({label:'Today',today:1,n:rd.done,pay:rd.earn,tips:rd.tips});
+ return out.reverse();
+}
+const RSTEPS=['Go to restaurant','Reached restaurant','Picked up order','Delivered'];
+function renderRider(){
+ const rd=st.rider||(st.rider={online:true,earn:0,done:0,active:null,reqs:[]});
+ while(rd.online&&rd.reqs.length<3)rd.reqs.push(newReq());
+ $('#onTxt').textContent=rd.online?'You are online':'You are offline';$('#onSub').textContent=rd.online?'New delivery requests near you show up below.':'Go online to get delivery requests near you.';
+ $('#onBtn').textContent=rd.online?'Go offline':'Go online';$('#onBtn').classList.toggle('on',!rd.online?false:true);
+ rd.tips=rd.tips||0;$('#sEarn').textContent=rs(rd.earn);$('#sTips').textContent=rs(rd.tips);$('#sDone').textContent=rd.done;
+ const hist=earnHist(rd),mx=Math.max(...hist.map(h=>h.pay+h.tips),1);
+ $('#wkTot').textContent=rs(hist.reduce((a,h)=>a+h.pay+h.tips,0));
+ $('#eHist').innerHTML=hist.map(h=>`<div class="erow ${h.today?'today':''}"><span>${h.label}<small>${h.n} deliver${h.n===1?'y':'ies'}</small></span>
+  <span class="bars" aria-hidden="true"><i style="width:${h.pay/mx*100}%;background:var(--veg)"></i><i style="width:${h.tips/mx*100}%;background:var(--butter)"></i></span>
+  <b>${rs(h.pay+h.tips)}<small>${rs(h.pay)} + ${rs(h.tips)} tips</small></b></div>`).join('');
+ const a=rd.active;
+ $('#rActive').classList.toggle('hide',!a);
+ if(a)$('#rActive').innerHTML=`<h2>Current delivery</h2><div class="req" style="margin-top:0"><b>${esc(a.rn)} → ${esc(a.to)}</b><small class="note">#${a.id} · ${a.items} item${a.items>1?'s':''} · ${a.km} km · earn ${rs(a.pay)}</small>
+  <ol class="tsteps" style="grid-template-columns:repeat(4,minmax(0,1fr))">${RSTEPS.map((x,i)=>`<li class="${i<=a.step?'on':''}">${x}</li>`).join('')}</ol>
+  <button type="button" class="btn" id="rNext">${['Reached restaurant','Picked up order','Mark delivered'][a.step]}</button></div>`;
+ $('#rReqs').innerHTML=`<h2>New requests</h2>`+(!rd.online?'<p class="empty">Go online to see requests.</p>':a?'<p class="empty">Finish your current delivery to take another.</p>':
+  rd.reqs.map((q,i)=>`<div class="req"><b>Pick up: ${esc(q.rn)}, ${esc(q.from)}</b><small class="note">Drop: ${esc(q.to)} · ${q.km} km · ${q.items} item${q.items>1?'s':''}</small><div class="row2"><strong>${rs(q.pay)}</strong><button type="button" data-acc="${i}">Accept</button></div></div>`).join(''));
+}
+document.addEventListener('click',e=>{
+ if(!st.user||st.user.role!=='rider')return;const rd=st.rider;
+ if(e.target.id==='onBtn'){rd.online=!rd.online;if(!rd.online)rd.reqs=[];save();renderRider()}
+ const acc=e.target.closest('[data-acc]');if(acc){rd.active={...rd.reqs[+acc.dataset.acc],step:0};rd.reqs.splice(+acc.dataset.acc,1);save();renderRider()}
+ if(e.target.id==='rNext'){const a=rd.active;a.step++;if(a.step>=3){const tp=[0,0,10,20,30,50][Math.floor(Math.random()*6)];rd.earn+=a.pay;rd.tips=(rd.tips||0)+tp;rd.done++;rd.active=null;toast(tp?`Delivered! You earned ${rs(a.pay)} + ${rs(tp)} tip.`:`Delivered! You earned ${rs(a.pay)}.`)}save();renderRider()}
+});
+
+/* ---------- Genie art: rising from biryani steam ---------- */
+const GENIE=`<svg viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="gStm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#ffe7d1"/><stop offset="1" stop-color="#ffc9a3"/></linearGradient><linearGradient id="gPot" x1="0" x2="1"><stop offset="0" stop-color="#7a3214"/><stop offset=".45" stop-color="#d0743a"/><stop offset="1" stop-color="#6a2a10"/></linearGradient></defs>
+<path class="gsteam" d="M36 88c-7-6 3-11-2-17" stroke="#fff" stroke-opacity=".7" stroke-width="3.5" fill="none" stroke-linecap="round"/><path class="gsteam" d="M65 88c7-6-3-11 2-17" stroke="#fff" stroke-opacity=".7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g class="gfloat"><path d="M50 88c-12-6 6-13-4-22s12-10 2-18" stroke="url(#gStm)" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M32 50c0-11 36-11 36 0 0 9-9 15-18 17-9-2-18-8-18-17z" fill="#ffcfac"/><path d="M43 41l7 15 7-15z" fill="#ff4f6d"/><circle cx="50" cy="44" r="2" fill="#ffd84d"/>
+<path d="M34 51c7 7 25 7 32 0" stroke="#f0a072" stroke-width="7" stroke-linecap="round" fill="none"/>
+<circle cx="50" cy="29" r="12.5" fill="#ffdcc0"/><path d="M50 17c-7-2-7-11 0-11s7 7 2 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M43.5 28q2.2-2.4 4.4 0M52.1 28q2.2-2.4 4.4 0" stroke="#2b1433" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M45 33.5q5 4 10 0" stroke="#2b1433" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="42.5" cy="32.5" r="2.2" fill="#ff8fa3" opacity=".7"/><circle cx="57.5" cy="32.5" r="2.2" fill="#ff8fa3" opacity=".7"/>
+<path d="M76 22l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffd84d"/><path d="M22 38l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#ffd84d"/></g>
+<ellipse cx="50" cy="116" rx="30" ry="3" fill="rgba(0,0,0,.22)"/>
+<path d="M15 95c-5 0-5 7 0 7M85 95c5 0 5 7 0 7" stroke="#7a3214" stroke-width="3" fill="none"/>
+<path d="M20 92h60c2 14-10 23-30 23S18 106 20 92z" fill="url(#gPot)"/><path d="M27 99c6 4 16 5 23 5" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M23 90c4-11 50-11 54 0z" fill="#f2b94a"/>
+<g fill="#fff"><rect x="32" y="84" width="5" height="2" rx="1"/><rect x="42" y="81" width="5" height="2" rx="1" transform="rotate(20 44 82)"/><rect x="56" y="83" width="5" height="2" rx="1" transform="rotate(-15 58 84)"/><rect x="64" y="87" width="5" height="2" rx="1"/></g>
+<g fill="#e0601f"><rect x="38" y="87" width="5" height="2" rx="1"/><rect x="50" y="85" width="5" height="2" rx="1" transform="rotate(-20 52 86)"/></g>
+<path d="M58 80c3-4 8-3 8 0-3 2-6 2-8 0z" fill="#3b9a3b"/>
+<path d="M16 88h68c2 0 2 5 0 5H16c-2 0-2-5 0-5z" fill="#a84e20"/></svg>`;
+document.querySelectorAll('.gart').forEach(e=>e.innerHTML=GENIE);
+
+/* ---------- order tracking (simulated) ---------- */
+const SPEED=20,RIDERS=['Karthik S','Arun Kumar','Priya R','Senthil M','Vignesh P','Divya K'];
+function trackState(o){
+ const sim=(Date.now()-o.startMs)/60000*SPEED,assign=Math.min(3,o.prep/2);
+ if(sim<0)return{i:-1,label:'Scheduled',sim};
+ if(sim<1)return{i:0,label:'Order confirmed',sim,assign};
+ if(sim<o.prep)return{i:1,label:'Being prepared',sim,assign};
+ if(sim<o.prep+1)return{i:2,label:'Picked up',sim,assign};
+ if(sim<o.prep+o.travel)return{i:3,label:'On the way',sim,assign};
+ return{i:4,label:'Delivered',sim,assign};
+}
+function riderOf(o){const n=parseInt(o.id.slice(-4),10)||7;return{name:RIDERS[n%RIDERS.length],phone:'+91 98XXX XX'+String(100+n%900).slice(-3),veh:'TN 0'+(1+n%9)+' '+'ABCDEFGHJK'[n%10]+'Z '+(1000+n%9000)}}
+const ROUTE='M44 138C90 70 140 150 190 96S260 40 282 46';
+function renderTrack(){
+ const o=st.order;if(!o||!o.startMs){$('#trackCard').classList.add('hide');return}
+ $('#trackCard').classList.remove('hide');
+ const t=trackState(o),rd=riderOf(o);
+ $('#tStatus').textContent=t.label;
+ const leftMin=Math.max(0,Math.ceil(o.prep+o.travel-t.sim));
+ $('#tSub').textContent=t.i<0?'Tracking starts when the restaurant begins your order.':t.i<4?`Arriving in about ${leftMin} min (demo time).`:'Enjoy your meal!';
+ if(!$('#map svg')){
+  $('#map').innerHTML=`<svg viewBox="0 0 320 180" role="img" aria-label="Route from restaurant to you">
+   <g style="fill:light-dark(#efdcd2,#3a2142)" opacity=".9"><rect x="0" y="0" width="70" height="50" rx="8"/><rect x="230" y="110" width="90" height="70" rx="8"/><rect x="110" y="10" width="60" height="40" rx="8"/><rect x="0" y="160" width="120" height="20" rx="6"/></g>
+   <path d="${ROUTE}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/>
+   <path id="rDone" d="${ROUTE}" stroke="var(--coral)" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <circle cx="44" cy="138" r="9" fill="var(--plum)"/><circle cx="44" cy="138" r="3.5" fill="#fff"/>
+   <text x="58" y="160" font-size="12" font-weight="800" fill="currentColor">${esc(o.rn)}</text>
+   <path d="M282 30c-8 0-12 6-12 11 0 8 12 17 12 17s12-9 12-17c0-5-4-11-12-11z" fill="var(--coral)"/><circle cx="282" cy="41" r="4" fill="#fff"/>
+   <text x="276" y="74" font-size="12" font-weight="800" fill="currentColor" text-anchor="end">You · ${esc(o.home)}</text>
+   <g id="bike"><circle r="11" fill="#fff" stroke="var(--coral)" stroke-width="3"/><path d="M-6 3h12M-4 3a3 3 0 1 0 0 .1M4 3a3 3 0 1 0 0 .1M-2 -1h6l2 4" stroke="var(--plum)" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+  </svg>`;
+  $('#map svg').style.color='var(--ink)';
+ }
+ const path=$('#rDone'),L=path.getTotalLength();
+ const f=t.i<3?0:t.i>=4?1:Math.min(1,(t.sim-o.prep-1)/(o.travel-1));
+ path.style.strokeDasharray=L;path.style.strokeDashoffset=L*(1-f);
+ const pt=path.getPointAtLength(L*f);$('#bike').setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+ document.querySelectorAll('.tsteps li').forEach((li,i)=>li.classList.toggle('on',i<=t.i));
+ const showR=t.i>=1&&(t.i>1||t.sim>=t.assign);
+ $('#rider').classList.toggle('hide',!showR);
+ if(showR&&!$('#rider').dataset.on){$('#rider').dataset.on=1;
+  $('#rider').innerHTML=`<span class="av">${rd.name[0]}</span><div><b>${rd.name} · your delivery partner</b><small>${rd.phone} · ${rd.veh}</small>${o.t.tip?`<small>Your tip: ${rs(o.t.tip)}, thank you!</small>`:''}<small>Sample rider for the demo</small></div><a href="tel:+910000000000" id="callR">Call</a>`;
+  $('#callR').onclick=e=>{e.preventDefault();$('#callMsg').textContent=`In the live app this calls ${rd.name} through a masked number (${rd.phone}), so neither of you sees the other's real number.`}}
+ if(!showR){$('#rider').dataset.on='';$('#rider').innerHTML=''}
+}
+setInterval(()=>{if(st.view==='sum'&&st.order)renderTrack();else if(st.view==='home'&&st.order){const b=$('#goTrack small'),t=trackState(st.order);if(b)b.textContent=t.label+' · '+st.order.rn}},1000);
+
+/* ---------- Food Genie ---------- */
+let sample=null,dict=null,tts=null,speakOn=false,busy=false;const hist=[];
+const log=$('#gLog');
+const isTamil=s=>/[஀-௿]/.test(s);
+function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function addPicks(ids){
+ ids.forEach(id=>{const m=ALL.find(x=>x.id===id);if(!m)return;const r=rest(m.rid);
+  const d=document.createElement('div');d.className='pick';d.dataset.pick=id;
+  d.innerHTML=`${img(m.ph||r.cover,'')}<div><b>${esc(m.n)} · ${rs(m.p)}</b><small>${esc(r.n)} · ${km(r)} km · ${eta(r)} min</small></div><span></span>`;
+  log.appendChild(d)});
+ renderGenieQty();log.scrollTop=log.scrollHeight;
+}
+function renderGenieQty(){document.querySelectorAll('.pick').forEach(p=>{const id=p.dataset.pick,m=ALL.find(x=>x.id===id),q=st.cartRid===m.rid?(st.cart[id]||0):0;
+ p.lastElementChild.innerHTML=far(rest(m.rid))?'<small>Too far</small>':q?qtyCtl(id,q):`<button type="button" class="add" data-a="${id}">ADD</button>`})}
+function suggestions(){
+ const s=document.createElement('div');s.className='sugg';
+ ['Best biryani near me','Cheap veg breakfast','Ice cream under 150','Price of masala dosa at Saravana','அருகில் நல்ல இட்லி','சைவ சாப்பாடு 250க்குள்'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>ask(t);s.appendChild(b)});
+ log.appendChild(s);
+}
+function hello(){const h=document.createElement('div');h.className='ghello';h.innerHTML='<span class="gart">'+GENIE+'</span>';log.appendChild(h);addMsg('Vanakkam! I am your Food Genie. I rose out of a pot of biryani to help you. Tell me what you feel like eating, your budget, or veg / non-veg, and I will find the best place near you. நீங்கள் தமிழிலும் கேட்கலாம்.','g');suggestions()}
+
+/* ---------- Genie brain: answers only from the app's own data ---------- */
+const SYN=[ // [canonical, variants...] ; canonical is matched against dish text
+ ['biryani','briyani','biriyani','biriani','பிரியாணி','பிரியானி'],['dosa','dosai','dose','தோசை'],['idli','idly','இட்லி'],['vada','vadai','வடை'],
+ ['pongal','பொங்கல்'],['parotta','porotta','barotta','paratha','பரோட்டா','புரோட்டா'],['coffee','kaapi','காபி','காப்பி'],['tea','chai','டீ','தேநீர்'],
+ ['fish','meen','மீன்'],['prawn','prawns','shrimp','eral','இறால்'],['crab','nandu','நண்டு'],['chicken','kozhi','சிக்கன்','கோழி'],['mutton','goat','lamb','மட்டன்','ஆட்டு'],
+ ['egg','muttai','முட்டை'],['meals','thali','saapadu','sapadu','lunch','சாப்பாடு','மீல்ஸ்'],['ice cream','icecream','ice-cream','ஐஸ்கிரீம்','ஐஸ் கிரீம்','ஐஸ்'],
+ ['kulfi','குல்ஃபி','குல்பி'],['jigarthanda','ஜிகர்தண்டா'],['sundae'],['shake','milkshake','ஷேக்'],['falooda','பலூடா'],['halwa','அல்வா','ஹல்வா'],['jamun','ஜாமூன்'],
+ ['65'],['chettinad','செட்டிநாடு'],['paneer','பனீர்'],['naan','நான்'],['samosa','சமோசா'],['bajji','bhajji','பஜ்ஜி'],['kothu','கொத்து'],['appam','ஆப்பம்'],['idiyappam','இடியாப்பம்'],
+ ['curd rice','thayir sadam','தயிர் சாதம்'],['uthappam','oothappam','ஊத்தப்பம்'],['pepper','milagu','மிளகு'],['mango','maambazham','மாம்பழம்'],['chocolate','choco','சாக்லேட்'],
+ ['tender coconut','இளநீர்'],['rose milk'],['badam','பாதாம்'],['laddu','லட்டு'],['murukku','முறுக்கு'],['mysore pak','மைசூர் பாக்'],['kesari','கேசரி']
+];
+const GROUPS={breakfast:['Tiffin','Idli','Dosa','Specials'],snacks:['Snacks','Chaat','Savouries','Starters'],sweets:['Sweets','Desserts','Scoops','Sundaes','Kulfi','Ice creams']};
+const RALIAS={sb:['saravana','சரவண'],mi:['murugan','முருகன்'],rc:['ratna','ரத்னா'],bu:['buhari','புகாரி'],an:['anjappar','அஞ்சப்பர்'],dt:['thalappakatti','thalapakatti','dindigul','தலப்பாக்கட்டி','திண்டுக்கல்'],ph:['ponnusamy','பொன்னுசாமி'],sg:['sangeetha','சங்கீதா'],a2:['a2b','adyar ananda','ananda bhavan','ஆனந்த பவன்'],jk:['kuppanna','குப்பண்ணா'],am:['amadora','அமடோரா'],na:['naturals','நேச்சுரல்ஸ்'],ar:['arun','அருண்'],br:['baskin','பாஸ்கின்']};
+const has=(s,ws)=>ws.some(w=>s.includes(w));
+function parseQ(q){
+ const s=' '+q.toLowerCase().replace(/[?!.,]/g,' ')+' ',ta=isTamil(q);
+ const terms=[];SYN.forEach(([c,...v])=>{if(s.includes(c)||has(s,v))terms.push(c)});
+ const rests=Object.entries(RALIAS).filter(([,a])=>has(s,a)).map(([id])=>id).filter(id=>rest(id));
+ const nonveg=has(s,['non-veg','non veg','nonveg','அசைவ'])||terms.some(t=>['fish','prawn','crab','chicken','mutton','egg','65'].includes(t));
+ const veg=!nonveg&&has(s,[' veg ',' veg,','vegetarian','pure veg','சைவ']);
+ let budget=0;const m=s.match(/(?:under|below|less than|within|upto|up to|max|<)\s*(?:rs\.?|₹)?\s*(\d{2,4})/)||s.match(/(\d{2,4})\s*(?:க்குள்|குள்|க்கு கீழ்|rupees|rs|₹)/)||s.match(/₹\s*(\d{2,4})/);
+ if(m)budget=+m[1];
+ const sort=has(s,['cheap','cheapest','budget','low price','affordable','மலிவு','குறைந்த','கம்மி'])?'price':has(s,['best','top','famous','popular','rated','good','tasty','சிறந்த','நல்ல','பிரபல'])?'rating':has(s,['near','nearest','close','nearby','அருகில்','பக்கத்தில்'])?'dist':has(s,['fast','quick','soon','hurry','சீக்கிரம்','வேகமா'])?'eta':'';
+ const STOP=new Set('the and for with from near nearest best top good cheap cheapest under below price cost how much what where some something want need give show tell about order food dish dishes please any can get have spicy hot dinner lunch breakfast veg non nonveg vegetarian pure rupees items item rate place places restaurant hotel shop sweet sweets dessert desserts snack snacks evening morning tiffin night today now'.split(' '));
+ const SYNW=new Set(SYN.flat().join(' ').split(/\s+/));
+ const words=s.split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)&&/^[a-z]+$/.test(w)&&!SYNW.has(w));
+ const group=has(s,['breakfast','tiffin','morning','காலை','டிபன்'])?'breakfast':has(s,['snack','evening','மாலை','ஸ்நாக்'])?'snacks':has(s,['sweet','dessert','இனிப்பு'])?'sweets':'';
+ const askPrice=has(s,['price','cost','how much','rate ','எவ்வளவு','விலை']);
+ const askFee=has(s,['delivery fee','delivery charge','free delivery','டெலிவரி கட்டணம்','டெலிவரி சார்ஜ்']);
+ const hello=/^\s*(hi|hello|hey|vanakkam|வணக்கம்)\b/.test(q.toLowerCase())&&terms.length===0&&!rests.length;
+ const thanks=has(s,['thank','thanks','நன்றி']);
+ return{ta,terms,words,rests,veg,nonveg,budget,sort,group,askPrice,askFee,hello,thanks};
+}
+function findItems(P){
+ let items=ALL.map(m=>({...m,r:rest(m.rid)})).filter(m=>!far(m.r));
+ if(P.rests.length)items=items.filter(m=>P.rests.includes(m.rid));
+ if(P.veg)items=items.filter(m=>m.v);
+ if(P.nonveg&&!P.terms.length)items=items.filter(m=>!m.v);
+ const restWords=P.rests.flatMap(id=>RALIAS[id]);const W=P.words.filter(w=>!restWords.some(a=>a.includes(w)||w.includes(a))&&!rest(w));
+ if(P.terms.length||W.length){
+  items=items.map(m=>{const nm=m.n.toLowerCase(),txt=(m.n+(P.terms.includes('ice cream')?' '+m.r.cu:'')).toLowerCase(),cu=m.r.cu.toLowerCase();const th=P.terms.filter(t=>txt.includes(t)).length;return{...m,hit:th*2+W.filter(w=>nm.includes(w)).length,bonus:P.terms.some(t=>cu.includes(t))?1:0}}).filter(m=>m.hit>0);
+  const mx=Math.max(0,...items.map(m=>m.hit));items=items.filter(m=>m.hit===mx);
+ }
+ if(P.group)items=items.filter(m=>GROUPS[P.group].includes(m.c)||(P.group==='sweets'&&(/ice cream|kulfi|sundae|jamun|halwa|kesari|payasam|falooda/i.test(m.n)||/Ice cream/.test(m.r.cu))));
+ if(P.budget)items=items.filter(m=>m.p<=P.budget);
+ const key={price:m=>m.p,dist:m=>km(m.r),eta:m=>eta(m.r),rating:m=>-m.r.r}[P.sort]||(m=>km(m.r)-m.r.r*2);
+ const idx=m=>m.r.m.findIndex(x=>x.id===m.id),exact=P.words.length&&P.askPrice;
+ const pri=(P.sort==='rating'||!P.sort)?(m=>-(m.bonus||0)):(()=>0);
+ items.sort((a,b)=>pri(a)-pri(b)||key(a)-key(b)||(exact?a.n.length-b.n.length:0)||idx(a)-idx(b));
+ return items;
+}
+const fact=(m,ta)=>ta?`${m.n} – ${m.r.n}, ₹${m.p}, ${km(m.r)} கி.மீ, சுமார் ${eta(m.r)} நிமிடம்`:`${m.n} at ${m.r.n}: ₹${m.p}, ${km(m.r)} km, about ${eta(m.r)} min`;
+function brain(q){
+ const P=parseQ(q),ta=P.ta;
+ if(P.hello)return{reply:ta?'வணக்கம்! என்ன சாப்பிட ஆசை? உணவு, விலை அல்லது சைவம்/அசைவம் சொல்லுங்கள்.':'Vanakkam! What are you craving? Tell me a dish, a budget, or veg / non-veg.',picks:[],P};
+ if(P.thanks&&!P.terms.length)return{reply:ta?'மகிழ்ச்சி! நல்லா சாப்பிடுங்க.':'Happy to help. Enjoy your meal!',picks:[],P};
+ if(P.askFee){const r=P.rests[0]&&rest(P.rests[0]);
+  return{reply:(r?(ta?`${r.n} உங்களிடமிருந்து ${km(r)} கி.மீ. டெலிவரி கட்டணம் ₹${fee(km(r))}. `:`${r.n} is ${km(r)} km from you, so delivery is ₹${fee(km(r))}. `):'')+(ta?'பொருட்களின் மொத்தம் ₹750க்கு மேல் இருந்தால் டெலிவரி இலவசம்.':'Delivery is ₹20 for the first 2 km plus ₹8 per km after that, and free when your items total more than ₹750.'),picks:[],P}}
+ const items=findItems(P);
+ // restaurant-only question
+ if(P.rests.length&&!P.terms.length&&!P.group&&!P.budget&&!P.veg&&!P.nonveg){
+  const r=rest(P.rests[0]);if(far(r))return{reply:ta?`${r.n} உங்கள் இடத்திலிருந்து ${km(r)} கி.மீ, டெலிவரிக்கு மிக தூரம்.`:`${r.n} is ${km(r)} km away, too far to deliver to your area.`,picks:[],P};
+  const top=r.m.filter(m=>m.ph).slice(0,3);
+  return{reply:ta?`${r.n} (${r.area}): ${r.cu}. ⭐ ${r.r}, ${km(r)} கி.மீ, சுமார் ${eta(r)} நிமிடம்.${r.off?' சலுகை: '+r.off+'.':''} மெனுவில் ${r.m.length} உணவுகள் உள்ளன. சில பிரபலமானவை:`:`${r.n} in ${r.area} serves ${r.cu}. Rated ${r.r}, ${km(r)} km away, about ${eta(r)} min.${r.off?' Offer: '+r.off+'.':''} It has ${r.m.length} dishes. Some favourites:`,picks:top.map(m=>m.id),P};
+ }
+ if(!items.length){
+  const why=P.budget?(ta?`₹${P.budget}க்குள்`:`under ₹${P.budget}`):'';
+  return{reply:ta?`மன்னிக்கவும், ${why} அப்படி ஒரு உணவு இப்போது கிடைக்கவில்லை. வேறு உணவு அல்லது விலையைச் சொல்லுங்கள்.`:`Sorry, I couldn't find that ${why} on Foodieee right now. Try another dish, place or budget.`,picks:[],P};
+ }
+ // one item per restaurant unless a restaurant was named
+ const picks=[],seen=new Set();
+ for(const m of items){if(!P.rests.length&&seen.has(m.rid))continue;seen.add(m.rid);picks.push(m);if(picks.length===4)break}
+ const lead=P.askPrice?(ta?'விலை விவரம்:':'Here are the prices:'):P.sort==='price'?(ta?'மலிவான தேர்வுகள்:':'The cheapest options:'):P.sort==='dist'?(ta?'உங்களுக்கு அருகில்:':'Closest to you:'):P.sort==='rating'?(ta?'அதிக மதிப்பீடு பெற்றவை:':'Top rated picks:'):(ta?'உங்களுக்கான சிறந்த தேர்வுகள்:':'Best matches near you:');
+ return{reply:lead+'\n'+picks.map(m=>'• '+fact(m,ta)).join('\n'),picks:picks.map(m=>m.id),P};
+}
+async function ask(text){
+ text=String(text||'').trim();if(!text||busy)return;busy=true;$('#gIn').value='';
+ addMsg(text,'me');const wait=addMsg('Genie is thinking…','g typing');
+ const B=brain(text);let reply=B.reply;
+ if(sample&&!B.P.hello&&!B.P.thanks){
+  const found=B.picks.map(id=>{const m=ALL.find(x=>x.id===id),r=rest(m.rid);return `${m.n} | ${r.n} | ₹${m.p} | ${m.v?'veg':'non-veg'} | ${km(r)} km | ${eta(r)} min | rating ${r.r}`}).join('\n')||'(no matching dishes)';
+  const prompt=`You are Food Genie, a warm food guide in the Foodieee delivery app in Chennai. Reply in the customer's language: Tamil script if they wrote Tamil, Tanglish if they wrote Tanglish, otherwise English. Under 70 words, no markdown.
+STRICT RULES: use ONLY the facts below. Never invent dishes, restaurants, prices, distances or times. Quote every price and distance exactly as given. If no dishes matched, say so kindly and suggest they try another dish or budget.
+Delivery fee rule: ₹20 for the first 2 km, then ₹8 per km; free when items total more than ₹750.
+Restaurants (name | area | distance | time | rating | type | offer):
+${R.map(r=>`${r.n} | ${r.area} | ${km(r)} km | ${eta(r)} min | ${r.r} | ${r.veg?'pure veg':'non-veg'}${r.cu.includes('Ice')?' ice cream':''} | ${r.off||'-'}${far(r)?' | TOO FAR':''}`).join('\n')}
+The app's search matched these dishes for the question (dish | restaurant | price | type | distance | time | rating):
+${found}
+
+Recent chat:
+${hist.slice(-6).map(h=>h.who+': '+h.text).join('\n')}
+Customer: ${text}
+Write only the reply text.`;
+  try{const res=await sample(prompt,{cache:false});if(res&&res.text&&res.text.trim())reply=res.text.trim()}catch(e){}
+ }
+ wait.remove();addMsg(reply,'g');addPicks(B.picks);
+ hist.push({who:'Customer',text},{who:'Genie',text:reply});
+ if(speakOn&&tts&&reply)tts.speak(reply.slice(0,1900),isTamil(reply)?{language:'ta'}:{}).catch(()=>{});
+ busy=false;
+}
+
+function openGenie(){$('#genie').classList.remove('hide');$('#gBtn').classList.add('hide');if(!log.children.length)hello();$('#gIn').focus()}
+function closeGenie(){$('#genie').classList.add('hide');$('#gBtn').classList.remove('hide');if(dict)dict.stop().catch(()=>{})}
+$('#gBtn').onclick=openGenie;$('#gClose').onclick=closeGenie;
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();ask($('#gIn').value)});
+$('#gSpeak').onclick=()=>{speakOn=!speakOn;$('#gSpeak').setAttribute('aria-pressed',speakOn);if(!speakOn&&tts)tts.stop()};
+$('#gMic').onclick=()=>{
+ if(!dict)return;const b=$('#gMic');
+ if(b.classList.contains('on')){dict.stop().catch(()=>{});return}
+ dict.start().catch(err=>{b.classList.remove('on');if(err&&err.code==='not_granted')b.classList.add('hide')});
+};
+setTimeout(()=>{$('#gTip').classList.add('hide')},6000);
+/* standalone app: browser speech recognition and speech output (English or Tamil) */
+let srLang='en-IN';
+function webVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(dict||!SR)return;
+ const b=$('#gMic');b.classList.remove('hide');
+ const lb=document.createElement('button');lb.type='button';lb.id='gLang';lb.textContent='EN';lb.title='Voice language';lb.setAttribute('aria-label','Voice language: English');
+ lb.style.cssText='flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800';
+ b.before(lb);lb.onclick=()=>{srLang=srLang==='en-IN'?'ta-IN':'en-IN';lb.textContent=srLang==='en-IN'?'EN':'த';lb.setAttribute('aria-label','Voice language: '+(srLang==='en-IN'?'English':'Tamil'))};
+ let rec=null;
+ b.onclick=()=>{
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang=srLang;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('#gIn').value=t};
+  rec.onend=()=>{b.classList.remove('on');rec=null;if($('#gIn').value.trim())ask($('#gIn').value)};
+  rec.onerror=()=>{b.classList.remove('on')};
+  b.classList.add('on');try{rec.start()}catch(e){b.classList.remove('on');rec=null}
+ };
+ if('speechSynthesis' in window){const sp=$('#gSpeak');sp.classList.remove('hide');
+  tts={speak:(text,o)=>new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang=(o&&o.language==='ta')?'ta-IN':'en-IN';u.onend=res;speechSynthesis.cancel();speechSynthesis.speak(u)}),stop:()=>speechSynthesis.cancel()}}
+}
+setTimeout(webVoice,1500);
+
+(async()=>{try{
+ if(!window.claude||!window.claude.use)return;
+ claude.use('sample').then(s=>{sample=s}).catch(()=>{});
+ claude.use('tts').then(t=>{if(!t)return;tts=t;$('#gSpeak').classList.remove('hide')}).catch(()=>{});
+ claude.use('dictation').then(d=>{if(!d)return;dict=d;const b=$('#gMic');b.classList.remove('hide');
+  let base='',was=false;
+  d.onState(({state})=>{const on=state==='listening';b.classList.toggle('on',on);if(on&&!was)base=$('#gIn').value;if(!on&&was&&$('#gIn').value.trim())ask($('#gIn').value);was=on});
+  d.onPartial(({text})=>{$('#gIn').value=(base+' '+text).trim()});
+  d.onFinal(({text})=>{base=(base+' '+text).trim();$('#gIn').value=base});
+ }).catch(()=>{});
+}catch(e){}})();
+
+function start(data){
+ if(data&&data.cart)st=Object.assign(st,data);
+ else{try{const s=JSON.parse(localStorage.getItem('foodieee2'));if(s&&s.cart)st=Object.assign(st,s)}catch(e){}}
+ if(!(st.view in STEP)||(st.view==='menu'&&!rest(st.rid)))st.view='home';
+ if(st.cartRid&&!rest(st.cartRid)){st.cart={};st.cartRid=null}
+ if(!FILTERS.includes(st.filter))st.filter='Nearest';
+ $('#q').value=st.q||'';locLabel();fillDates();writeForm();render();
+ if(!st.user)showLogin();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
